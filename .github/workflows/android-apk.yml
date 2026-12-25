@@ -25,7 +25,11 @@ jobs:
         run: |
           unzip -o PhotoAIPro_CloudBuild_PhoneOnly.zip -d /tmp/photoai
           unzip -o /tmp/photoai/PhotoAIPro_Android_MVP.zip -d .
-
+      - name: Fix Java and Kotlin versions
+        run: |
+          FILE=$(find PhotoAIPro/app -maxdepth 1 -name 'build.gradle*' | head -n 1)
+          echo "Found: $FILE"
+          sed -i 's/VERSION_1_8/VERSION_17/g' "$FILE"
       - name: Build APK
         run: |
           gradle -p PhotoAIPro assembleDebug
