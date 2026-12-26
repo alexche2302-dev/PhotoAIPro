@@ -34,6 +34,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.layout.ContentScale
@@ -115,7 +116,7 @@ fun PhotoAIApp() {
                         Text("PHOTO AI", color = Color(0xFFC9A66B), style = MaterialTheme.typography.labelLarge)
                         Text("PRO", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
                     }
-                    Text("РУССКАЯ ВЕРСИЯ · 0.6", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                    Text("РУССКАЯ ВЕРСИЯ · 0.7", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
                 }
                 Spacer(Modifier.height(16.dp))
                 Box(Modifier.fillMaxWidth().height(360.dp).background(Color(0xFF242424), RoundedCornerShape(18.dp)),
@@ -136,7 +137,7 @@ fun PhotoAIApp() {
                                     return Offset((p.x - left) / dw, (p.y - top) / dh)
                                 }
                                 awaitEachGesture {
-                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                                     // A gesture that starts on the photo belongs to the brush, not the page scroll.
                                     down.consume()
                                     val first = mapPoint(down.position)
@@ -148,7 +149,7 @@ fun PhotoAIApp() {
                                         working.add(activeStroke)
                                         strokes = working.toList()
                                         do {
-                                            val event = awaitPointerEvent()
+                                            val event = awaitPointerEvent(PointerEventPass.Initial)
                                             val change = event.changes.firstOrNull { it.id == down.id } ?: break
                                             if (change.pressed) {
                                                 change.consume()
