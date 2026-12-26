@@ -35,19 +35,99 @@ private const val BRAND_LOGO_URL = "https://static.tildacdn.net/tild3530-3664-49
 data class Dish(val name: String, val description: String, val price: Double, val category: String)
 
 private val menu = listOf(
-    Dish("Philadelphia", "Lasis, krēmsiers, gurķis", 10.00, "Aukstie rolli"),
-    Dish("Philadelphia Gold", "Lasis, gurķis, avokado, masago", 8.50, "Aukstie rolli"),
-    Dish("California", "Surimi, gurķis, avokado, masago", 8.50, "Aukstie rolli"),
-    Dish("Emerald", "Tīģergarneles, krēmsiers, gurķis, avokado", 8.00, "Aukstie rolli"),
-    Dish("Iron", "Cepts lasis, avokado, masago, siera mērce", 9.50, "Karstie rolli"),
-    Dish("Brass", "Surimi, avokado, masago, siera mērce", 8.50, "Karstie rolli"),
-    Dish("Rich", "Tīģergarneles, krēmsiers, masago, teriyaki", 9.00, "Tempura"),
-    Dish("Passion 32 gab.", "Suši komplekts", 32.00, "Suši komplekti"),
-    Dish("Love 32 gab.", "Suši komplekts", 30.00, "Suši komplekti"),
-    Dish("Poke ar lasi", "Lasis, gurķis, avokado, edamame, chukka", 10.50, "Poke"),
-    Dish("Laša tartars", "Laša tartars ar avokado krēmu", 9.50, "Tartar"),
-    Dish("Salāti ar vistu", "Vistas fileja, gurķi, korejiešu burkāni", 7.50, "Salāti"),
-    Dish("Coca-Cola 0.33l", "Dzēriens", 1.80, "Dzērieni")
+    // Aukstie rolli
+    Dish("Kappa maki", "Rols ar gurķi", 3.00, "Aukstie rolli"),
+    Dish("Avokado maki", "Rols ar avokado", 3.50, "Aukstie rolli"),
+    Dish("Sake maki", "Rols ar lasi", 4.00, "Aukstie rolli"),
+    Dish("Maguro maki", "Rols ar tunci", 4.50, "Aukstie rolli"),
+    Dish("Unagi maki", "Rols ar zuti, gurķi un teriyaki mērci", 5.00, "Aukstie rolli"),
+    Dish("Ebi maki", "Rols ar tīģergarneli", 4.00, "Aukstie rolli"),
+    Dish("Sake yaki maki", "Rols ar cepto lasi", 4.00, "Aukstie rolli"),
+    Dish("Surimi maki", "Rols ar surimi", 4.00, "Aukstie rolli"),
+    Dish("Ebi tempura maki", "Rols ar tīģergarneli tempurā", 5.00, "Aukstie rolli"),
+    Dish("Philadelphia", "Rols ar lasi, krēmsieru un gurķi", 10.00, "Aukstie rolli"),
+    Dish("Philadelphia white", "Lasis, gurķis, avokado, krēmsiers un sezams", 8.00, "Aukstie rolli"),
+    Dish("Philadelphia gold", "Lasis, gurķis, avokado, krēmsiers un masago", 8.50, "Aukstie rolli"),
+    Dish("California", "Surimi, gurķis, avokado un masago ikri", 8.50, "Aukstie rolli"),
+    Dish("Crimson", "Cepts lasis, gurķis, krēmsiers un masago", 8.50, "Aukstie rolli"),
+    Dish("Bronze", "Lasis, tīģergarneles, tomāts un masago", 9.00, "Aukstie rolli"),
+    Dish("Cream", "Lasis, tīģergarneles, avokado, gurķis un krēmsiers", 11.00, "Aukstie rolli"),
+    Dish("Coral", "Gurķis, paprika, salāti, tomāti, chukka un burkānu pai", 7.00, "Aukstie rolli"),
+    Dish("Platinum", "Lasis, avokado, gurķis, masago un paprikas mērce", 11.00, "Aukstie rolli"),
+    Dish("Pastel", "Tempura dārzeņi, krēmsiers un furikake", 7.00, "Aukstie rolli"),
+    Dish("Brown", "Tīģergarneles tempurā, zutis, avokado, gurķis un teriyaki", 12.00, "Aukstie rolli"),
+    Dish("Green", "Cepta vista, gvakamole, tomātu salsa un čilli kraukšķi", 9.00, "Aukstie rolli"),
+    Dish("Rubby", "Tempura dārzeņi, tīģergarneles un gvakamole", 8.50, "Aukstie rolli"),
+    Dish("Salmon tataki", "Apdedzināts lasis, zutis, gurķis, avokado un tom yum", 13.00, "Aukstie rolli"),
+    Dish("Tuna tataki", "Apdedzināts tuncis, tempura garneles, paprika un krēmsiers", 13.00, "Aukstie rolli"),
+    Dish("Silver", "Tomago omlete, krēmsiers un pikants lasis", 9.00, "Aukstie rolli"),
+    Dish("Copper", "Tempura dārzeņi, pikants tuncis un masago", 10.00, "Aukstie rolli"),
+    Dish("Orange", "Vista, krēmsiers, gurķis, pikantas garneles un furikake", 8.50, "Aukstie rolli"),
+    Dish("Pink", "Salātu mix, surimi un kraukšķi", 7.50, "Aukstie rolli"),
+    Dish("Red", "Vista, salāti, krēmsiers, tomātu salsa un sezams", 8.00, "Aukstie rolli"),
+    Dish("Purple", "Krēmsiers, gurķis, yellowfin tuncis un mandarīnu mērce", 11.00, "Aukstie rolli"),
+    Dish("Glossy", "Lasis, avokado, krēmsiers, gurķis, masago un spicy mērce", 12.00, "Aukstie rolli"),
+    Dish("Flame", "Lasis, tuncis, tīģergarneles, čilli diegi un furikake", 11.00, "Aukstie rolli"),
+    Dish("Emerald", "Tīģergarneles, krēmsiers, gurķis un avokado", 8.00, "Aukstie rolli"),
+    Dish("Garnet", "Avokado, tunča tartars, apdedzināts lasis un tempura kraukšķi", 11.50, "Aukstie rolli"),
+    Dish("Sapphire", "Paprika, avokado, gurķis, apdedzināts lasis un teriyaki", 10.30, "Aukstie rolli"),
+    Dish("Agate", "Lasis, gurķis un krēmsiers", 5.60, "Aukstie rolli"),
+    Dish("Crystal", "Tīģergarneles tempurā, salātu mix un tomātu krēms", 7.00, "Aukstie rolli"),
+    // Karstie rolli
+    Dish("Iron", "Cepts lasis, avokado, masago un siera mērce", 9.50, "Karstie rolli"),
+    Dish("Brass", "Surimi, avokado, masago un siera mērce", 8.50, "Karstie rolli"),
+    Dish("Stone", "Tempura dārzeņi, krēmsiers, garneles un siera mērce", 8.50, "Karstie rolli"),
+    Dish("Sand", "Krēmsiers, tomago omlete, pikants lasis un sezams", 8.00, "Karstie rolli"),
+    Dish("Marble", "Vista, gurķis, krēmsiers, siera mērce un sezams", 7.00, "Karstie rolli"),
+    Dish("Amber", "Gurķis, tomāts, vista, paprikas un siera mērce", 7.00, "Karstie rolli"),
+    Dish("Cotton", "Avokado, krēmsiers, tīģergarneles, lasis un siera mērce", 9.50, "Karstie rolli"),
+    Dish("Oxygen", "Avokado, krēmsiers, lasis, siera un teriyaki mērce", 11.00, "Karstie rolli"),
+    Dish("Opal", "Krēmsiers, gurķis, lasis un siera mērce", 8.00, "Karstie rolli"),
+    Dish("Jasper", "Krēmsiers, gurķis, vista un siera mērce", 8.00, "Karstie rolli"),
+    // Tempura
+    Dish("Crisp", "Vista, krēmsiers, gurķis, paprika un teriyaki", 8.00, "Tempura"),
+    Dish("Heat", "Tīģergarneles, lasis, krēmsiers, avokado un teriyaki", 10.00, "Tempura"),
+    Dish("Melt", "Surimi, masago, avokado un teriyaki", 8.00, "Tempura"),
+    Dish("Rich", "Tīģergarneles, krēmsiers, masago, cepts sīpols un teriyaki", 9.00, "Tempura"),
+    Dish("Sunny", "Lasis, krēmsiers, cepts sīpols, masago un teriyaki", 9.00, "Tempura"),
+    Dish("Cozy", "Zutis, krēmsiers, avokado, masago un teriyaki", 11.00, "Tempura"),
+    Dish("Glow", "Gurķis, krēmsiers, surimi, teriyaki un masago", 9.00, "Tempura"),
+    Dish("Gold", "Gurķis, krēmsiers, pikants lasis, teriyaki un sezams", 11.00, "Tempura"),
+    Dish("Lava", "Gurķis, krēmsiers, pikants tuncis un teriyaki", 12.00, "Tempura"),
+    // Sets
+    Dish("Passion 32 gab.", "Suši komplekts, 32 gabali", 32.00, "Suši komplekti"),
+    Dish("Love 32 gab.", "Suši komplekts, 32 gabali", 30.00, "Suši komplekti"),
+    Dish("Crush 32 gab.", "Suši komplekts, 32 gabali", 20.00, "Suši komplekti"),
+    Dish("Feelings 48 gab.", "Suši komplekts, 48 gabali", 35.00, "Suši komplekti"),
+    Dish("Dream 48 gab.", "Suši komplekts, 48 gabali", 49.00, "Suši komplekti"),
+    // Sushidogs
+    Dish("Sushidog ar vistu", "Kraukšķīgs rols ar vistu, tomātu salsu un salātiem", 9.00, "Sushidogs"),
+    Dish("Sushidog ar lasi", "Lasis, avokado, krēmsiers un kartupeļu pai", 10.00, "Sushidogs"),
+    // Zupas
+    Dish("Miso zupa", "Miso zupa ar tofu, shiitake sēnēm un udon nūdelēm", 3.50, "Zupas"),
+    Dish("Miso ar lasi", "Miso zupa ar lasi, tofu, shiitake sēnēm un udon nūdelēm", 4.50, "Zupas"),
+    Dish("Miso ar tīģergarnelēm", "Miso zupa ar tīģergarnelēm, tofu, shiitake un udon", 4.50, "Zupas"),
+    // Tartar
+    Dish("Laša tartars", "Pikants laša tartars ar avokado krēmu uz kraukšķīga rīsu tosta", 9.50, "Tartar"),
+    Dish("Tunča tartars", "Tunča tartars ar tomātu krēmu uz kraukšķīga rīsu tosta", 10.50, "Tartar"),
+    // Salāti
+    Dish("Salāti ar vistu", "Vista, svaigi gurķi, korejiešu burkāni, salāti un teriyaki", 7.50, "Salāti"),
+    Dish("Salāti ar garnelēm", "Garneles, tomāti, marinēti gurķi, salāti un sweet chilli", 7.50, "Salāti"),
+    Dish("Salāti ar tīģergarnelēm", "Tīģergarneles, grilēti dārzeņi, salāti un sweet chilli", 8.50, "Salāti"),
+    // Poke
+    Dish("Poke ar lasi", "Lasis, gurķis, avokado, korejiešu burkāni, rukola un chukka", 10.00, "Poke"),
+    Dish("Poke ar tīģergarnelēm", "Tīģergarneles, gurķis, avokado, rukola, chukka un furikake", 11.00, "Poke"),
+    Dish("Poke ar tīģergarnelēm tempūrā", "Tempura garneles, gurķis, avokado, rukola un chukka", 11.00, "Poke"),
+    Dish("Poke ar vistas fileju sous-vide", "Vista sous-vide, gurķis, avokado, rukola un chukka", 9.00, "Poke"),
+    // Uzkodas
+    Dish("Vistas nageti 6 gab.", "Vistas nageti, izvēlies mērci", 4.50, "Uzkodas"),
+    // Dzērieni
+    Dish("Negāzēts ūdens Zaķumuiža 0.7l", "Negāzēts ūdens", 2.00, "Dzērieni"),
+    Dish("Gāzēts ūdens Sanpellegrino 0.5l", "Gāzēts ūdens", 2.50, "Dzērieni"),
+    Dish("Coca-Cola 0.33l", "Dzēriens", 1.80, "Dzērieni"),
+    Dish("Coca-Cola Zero 0.33l", "Dzēriens", 1.80, "Dzērieni"),
+    Dish("Sprite 0.33l", "Dzēriens", 1.80, "Dzērieni"),
+    Dish("Fanta 0.33l", "Dzēriens", 1.80, "Dzērieni")
 )
 
 class MainActivity : ComponentActivity() {
@@ -146,7 +226,7 @@ private fun MenuScreen() {
     var cart by remember { mutableStateOf(mapOf<String, Int>()) }
     var cartOpen by remember { mutableStateOf(false) }
 
-    val categories = listOf("Visi", "Aukstie rolli", "Karstie rolli", "Tempura", "Suši komplekti", "Poke", "Tartar", "Salāti", "Dzērieni")
+    val categories = listOf("Visi", "Aukstie rolli", "Karstie rolli", "Tempura", "Suši komplekti", "Sushidogs", "Zupas", "Tartar", "Salāti", "Poke", "Uzkodas", "Dzērieni")
     val total = menu.sumOf { it.price * (cart[it.name] ?: 0) }
     val count = cart.values.sum()
     val title = if (language == "LV") "Izvēlies savu favorītu" else "Выбери своё любимое"
