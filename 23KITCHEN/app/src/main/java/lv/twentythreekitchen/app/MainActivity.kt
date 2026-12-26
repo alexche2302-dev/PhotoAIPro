@@ -479,3 +479,4 @@ private fun MenuScreen() {
         }
     }
 }
+// Menu photo coverage expanded for the 23KITCHEN preview.
