@@ -263,6 +263,22 @@ fun PhotoAIApp() {
 }
 
 @Composable
+fun BrushGlyph() {
+    Canvas(Modifier.size(20.dp)) {
+        val gold = Color(0xFFC9A66B)
+        val handle = Path().apply {
+            moveTo(size.width * 0.30f, size.height * 0.72f)
+            lineTo(size.width * 0.68f, size.height * 0.34f)
+        }
+        drawPath(handle, gold, style = DrawStroke(width = size.width * 0.13f))
+        drawLine(gold, Offset(size.width * 0.57f, size.height * 0.25f),
+            Offset(size.width * 0.77f, size.height * 0.45f), strokeWidth = size.width * 0.16f)
+        drawLine(gold, Offset(size.width * 0.22f, size.height * 0.78f),
+            Offset(size.width * 0.42f, size.height * 0.78f), strokeWidth = size.width * 0.12f)
+    }
+}
+
+@Composable
 fun EditorSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit, format: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
