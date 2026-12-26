@@ -1,7 +1,6 @@
 package lv.twentythreekitchen.app
 
 import android.os.Bundle
-import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
@@ -21,14 +20,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 
 private val Black = Color(0xFF101010)
 private val Panel = Color(0xFF1C1C1C)
 private val Gold = Color(0xFFD6B56D)
 private val Cream = Color(0xFFF4EFE5)
+private const val BRAND_LOGO_URL = "https://static.tildacdn.net/tild3530-3664-4963-b933-623639623131/logo23.png"
 
 data class Dish(val name: String, val description: String, val price: Double, val category: String)
 
@@ -79,20 +81,19 @@ private fun PreviewApp() {
 }
 
 @Composable
-private fun BrandMark() {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("23", color = Gold, fontSize = 76.sp, fontWeight = FontWeight.Black, letterSpacing = (-4).sp)
-        Text("KITCHEN", color = Cream, fontSize = 27.sp, fontWeight = FontWeight.Light, letterSpacing = 8.sp)
-        Spacer(Modifier.height(9.dp))
-        Box(Modifier.width(116.dp).height(1.dp).background(Gold))
-        Text("SUSHI  •  RĪGA", color = Gold.copy(alpha = .8f), fontSize = 10.sp, letterSpacing = 4.sp, modifier = Modifier.padding(top = 10.dp))
-    }
+private fun BrandMark(modifier: Modifier = Modifier) {
+    AsyncImage(
+        model = BRAND_LOGO_URL,
+        contentDescription = "23KITCHEN Sushi Riga logo",
+        modifier = modifier.size(190.dp),
+        contentScale = ContentScale.Fit
+    )
 }
 
 @Composable
 private fun SplashScreen() {
     Box(Modifier.fillMaxSize().background(Black), contentAlignment = Alignment.Center) {
-        BrandMark()
+        BrandMark(Modifier.size(230.dp))
     }
 }
 
@@ -112,7 +113,7 @@ private fun DemoLoginScreen(onContinue: () -> Unit) {
         verticalArrangement = Arrangement.Center
     ) {
         BrandMark()
-        Spacer(Modifier.height(54.dp))
+        Spacer(Modifier.height(36.dp))
         Text("Добро пожаловать", color = Cream, fontSize = 25.sp, fontWeight = FontWeight.Bold)
         Text("Войдите, чтобы продолжить", color = Cream.copy(alpha = .6f), fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp, bottom = 28.dp))
         OutlinedTextField(
@@ -163,10 +164,7 @@ private fun MenuScreen() {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text("23KITCHEN", color = Gold, fontSize = 25.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
-                        Text("SUSHI  •  RĪGA", color = Cream.copy(alpha = .65f), fontSize = 10.sp, letterSpacing = 2.sp)
-                    }
+                    BrandMark(Modifier.size(62.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         TextButton(onClick = { language = if (language == "LV") "RU" else "LV" }) {
                             Text(language, color = Gold)
