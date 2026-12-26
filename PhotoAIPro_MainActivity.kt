@@ -106,14 +106,14 @@ fun PhotoAIApp() {
         primary = Color(0xFFC9A66B), background = Color(0xFF101010), surface = Color(0xFF1B1B1B)
     )) {
         Surface(Modifier.fillMaxSize(), color = Color(0xFF101010)) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState(), enabled = !brushMode).padding(18.dp),
+            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("PHOTO AI", color = Color(0xFFC9A66B), style = MaterialTheme.typography.labelLarge)
                         Text("PRO", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
                     }
-                    Text("РУССКАЯ ВЕРСИЯ · 0.4", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                    Text("РУССКАЯ ВЕРСИЯ · 0.5", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
                 }
                 Spacer(Modifier.height(16.dp))
                 Box(Modifier.fillMaxWidth().height(360.dp).background(Color(0xFF242424), RoundedCornerShape(18.dp)),
