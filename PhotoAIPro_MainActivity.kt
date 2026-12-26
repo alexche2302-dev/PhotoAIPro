@@ -20,6 +20,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -82,6 +83,9 @@ fun PhotoAIApp() {
     var activeBrushPoints by remember { mutableStateOf<MutableList<Offset>?>(null) }
     var touchDebug by remember { mutableStateOf("Ожидание касания") }
     var photoAreaSize by remember { mutableStateOf(IntSize.Zero) }
+    var zoomScale by remember { mutableFloatStateOf(1f) }
+    var zoomOffset by remember { mutableStateOf(Offset.Zero) }
+    var showSelectionOverlay by remember { mutableStateOf(true) }
     val currentStrokes by rememberUpdatedState(strokes)
     var showOriginal by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Выберите фотографию, чтобы начать") }
@@ -98,6 +102,8 @@ fun PhotoAIApp() {
                 localBrightness = 0f; localContrast = 1f; localSaturation = 1f; localClarity = 0f
                 strokes = emptyList()
                 showOriginal = false
+                zoomScale = 1f; zoomOffset = Offset.Zero
+                showSelectionOverlay = true
                 message = if (source != null) "Фото загружено" else "Не удалось открыть фото"
                 busy = false
             }
@@ -131,7 +137,7 @@ fun PhotoAIApp() {
                 }
                 Spacer(Modifier.height(16.dp))
                 Box(
-                    Modifier.fillMaxWidth().height(290.dp)
+                    Modifier.fillMaxWidth().height(350.dp)
                         .background(Color(0xFF242424), RoundedCornerShape(18.dp))
                         .onSizeChanged { photoAreaSize = it }
                         .then(
@@ -142,13 +148,16 @@ fun PhotoAIApp() {
                                         val w = photoAreaSize.width.toFloat()
                                         val h = photoAreaSize.height.toFloat()
                                         if (w <= 0f || h <= 0f) return null
+                                        val cx = w / 2f; val cy = h / 2f
+                                        val ux = (x - cx - zoomOffset.x) / zoomScale + cx
+                                        val uy = (y - cy - zoomOffset.y) / zoomScale + cy
                                         val scale = minOf(w / bmp.width, h / bmp.height)
                                         val dw = bmp.width * scale
                                         val dh = bmp.height * scale
                                         val left = (w - dw) / 2f
                                         val top = (h - dh) / 2f
-                                        if (x < left || x > left + dw || y < top || y > top + dh) return null
-                                        return Offset((x - left) / dw, (y - top) / dh)
+                                        if (ux < left || ux > left + dw || uy < top || uy > top + dh) return null
+                                        return Offset((ux - left) / dw, (uy - top) / dh)
                                     }
                                     when (event.actionMasked) {
                                         android.view.MotionEvent.ACTION_DOWN -> {
@@ -176,41 +185,62 @@ fun PhotoAIApp() {
                                         else -> true
                                     }
                                 }
-                            } else Modifier
+                            } else Modifier.pointerInput(source) {
+                                detectTransformGestures { centroid, pan, zoom, _ ->
+                                    val nextScale = (zoomScale * zoom).coerceIn(1f, 5f)
+                                    val center = Offset(size.width / 2f, size.height / 2f)
+                                    if (nextScale <= 1.001f) {
+                                        zoomScale = 1f
+                                        zoomOffset = Offset.Zero
+                                    } else {
+                                        val factor = nextScale / zoomScale
+                                        zoomOffset = (zoomOffset + centroid - center) * factor - (centroid - center) + pan
+                                        zoomScale = nextScale
+                                    }
+                                }
+                            }
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     if (preview != null) {
-                        Image(bitmap = preview.asImageBitmap(), contentDescription = "Предпросмотр фотографии",
-                            modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                        if (brushMode && !showOriginal) {
-                            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
-                                val bmp = source
-                                if (bmp != null) {
-                                    val scale = minOf(size.width / bmp.width, size.height / bmp.height)
-                                    val dw = bmp.width * scale
-                                    val dh = bmp.height * scale
-                                    val left = (size.width - dw) / 2f
-                                    val top = (size.height - dh) / 2f
-                                    strokes.forEach { stroke ->
-                                        val pts = stroke.points.map { Offset(left + it.x * dw, top + it.y * dh) }
-                                        val radius = brushSize * minOf(dw, dh) / 2f
-                                        if (pts.size == 1) {
-                                            if (stroke.erase) {
-                                                drawCircle(color = Color.Transparent, radius = radius, center = pts[0], blendMode = BlendMode.Clear)
+                        Box(
+                            Modifier.fillMaxSize().graphicsLayer {
+                                scaleX = zoomScale
+                                scaleY = zoomScale
+                                translationX = zoomOffset.x
+                                translationY = zoomOffset.y
+                            }
+                        ) {
+                            Image(bitmap = preview.asImageBitmap(), contentDescription = "Предпросмотр фотографии",
+                                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
+                            if (brushMode && showSelectionOverlay && !showOriginal) {
+                                Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
+                                    val bmp = source
+                                    if (bmp != null) {
+                                        val scale = minOf(size.width / bmp.width, size.height / bmp.height)
+                                        val dw = bmp.width * scale
+                                        val dh = bmp.height * scale
+                                        val left = (size.width - dw) / 2f
+                                        val top = (size.height - dh) / 2f
+                                        strokes.forEach { stroke ->
+                                            val pts = stroke.points.map { Offset(left + it.x * dw, top + it.y * dh) }
+                                            val radius = brushSize * minOf(dw, dh) / 2f
+                                            if (pts.size == 1) {
+                                                if (stroke.erase) {
+                                                    drawCircle(color = Color.Transparent, radius = radius, center = pts[0], blendMode = BlendMode.Clear)
+                                                } else {
+                                                    drawCircle(color = Color(0xFFC9A66B).copy(alpha = 0.35f), radius = radius, center = pts[0])
+                                                }
                                             } else {
-                                                drawCircle(color = Color(0xFFC9A66B).copy(alpha = 0.35f), radius = radius, center = pts[0])
-                                            }
-                                        }
-                                        else {
-                                            val path = Path().apply {
-                                                moveTo(pts.first().x, pts.first().y)
-                                                pts.drop(1).forEach { lineTo(it.x, it.y) }
-                                            }
-                                            if (stroke.erase) {
-                                                drawPath(path, Color.Transparent, style = DrawStroke(width = radius * 2f), blendMode = BlendMode.Clear)
-                                            } else {
-                                                drawPath(path, Color(0xFFC9A66B).copy(alpha = 0.55f), style = DrawStroke(width = radius * 2f))
+                                                val path = Path().apply {
+                                                    moveTo(pts.first().x, pts.first().y)
+                                                    pts.drop(1).forEach { lineTo(it.x, it.y) }
+                                                }
+                                                if (stroke.erase) {
+                                                    drawPath(path, Color.Transparent, style = DrawStroke(width = radius * 2f), blendMode = BlendMode.Clear)
+                                                } else {
+                                                    drawPath(path, Color(0xFFC9A66B).copy(alpha = 0.55f), style = DrawStroke(width = radius * 2f))
+                                                }
                                             }
                                         }
                                     }
@@ -218,14 +248,6 @@ fun PhotoAIApp() {
                             }
                         }
                     } else Text("ВАША ФОТОГРАФИЯ", color = Color.Gray)
-                    if (brushMode && source != null && !showOriginal) {
-                        Text(
-                            "Штрихов: ${strokes.size} · ${touchDebug}",
-                            color = Color(0xFFC9A66B),
-                            modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
                     if (busy) CircularProgressIndicator(color = Color(0xFFC9A66B))
                 }
                 Spacer(Modifier.height(12.dp))
@@ -256,6 +278,10 @@ fun PhotoAIApp() {
                         FilterChip(selected = eraseMode, onClick = { eraseMode = true }, label = { Text("Ластик") }, modifier = Modifier.weight(1f))
                         OutlinedButton(onClick = { strokes = emptyList() }, modifier = Modifier.weight(1f)) { Text("Очистить") }
                     }
+                    OutlinedButton(onClick = { showSelectionOverlay = !showSelectionOverlay },
+                        modifier = Modifier.fillMaxWidth()) {
+                        Text(if (showSelectionOverlay) "Скрыть золотое выделение" else "Показать выделение")
+                    }
                     EditorSlider("Размер кисти", brushSize, 0.015f..0.14f, { brushSize = it }, "%.2f")
                     EditorSlider("Яркость области", localBrightness, -0.5f..0.5f, { localBrightness = it }, "%.2f")
                     EditorSlider("Контраст области", localContrast, 0.5f..1.8f, { localContrast = it }, "%.2f")
@@ -270,6 +296,7 @@ fun PhotoAIApp() {
                         brightness = 0f; contrast = 1f; saturation = 1f; clarity = 0f
                         localBrightness = 0f; localContrast = 1f; localSaturation = 1f; localClarity = 0f
                         strokes = emptyList(); showOriginal = false
+                        zoomScale = 1f; zoomOffset = Offset.Zero; showSelectionOverlay = true
                     }, enabled = source != null, modifier = Modifier.weight(1f)) { Text("Сбросить") }
                     Button(onClick = {
                         val bmp = source
@@ -290,7 +317,7 @@ fun PhotoAIApp() {
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(message, color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
-                Text("Обработка выполняется на телефоне. Локальная кисть корректирует только выделенную область.",
+                Text("Увеличение: разведи два пальца по фотографии. Перемещение: перетаскивай увеличенное фото.",
                     color = Color.Gray, style = MaterialTheme.typography.bodySmall)
 
                 }
