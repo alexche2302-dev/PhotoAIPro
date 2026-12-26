@@ -1,6 +1,9 @@
 package lv.twentythreekitchen.app
 
 import android.os.Bundle
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -48,12 +51,95 @@ private val menu = listOf(
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent { PreviewApp() }
     }
 }
 
 @Composable
 private fun PreviewApp() {
+    var splash by remember { mutableStateOf(true) }
+    var authorized by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(1800)
+        splash = false
+    }
+    MaterialTheme(colorScheme = darkColorScheme(
+        background = Black, surface = Panel, primary = Gold, onPrimary = Black,
+        onBackground = Cream, onSurface = Cream
+    )) {
+        Surface(Modifier.fillMaxSize(), color = Black) {
+            when {
+                splash -> SplashScreen()
+                !authorized -> DemoLoginScreen(onContinue = { authorized = true })
+                else -> MenuScreen()
+            }
+        }
+    }
+}
+
+@Composable
+private fun BrandMark() {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text("23", color = Gold, fontSize = 76.sp, fontWeight = FontWeight.Black, letterSpacing = (-4).sp)
+        Text("KITCHEN", color = Cream, fontSize = 27.sp, fontWeight = FontWeight.Light, letterSpacing = 8.sp)
+        Spacer(Modifier.height(9.dp))
+        Box(Modifier.width(116.dp).height(1.dp).background(Gold))
+        Text("SUSHI  •  RĪGA", color = Gold.copy(alpha = .8f), fontSize = 10.sp, letterSpacing = 4.sp, modifier = Modifier.padding(top = 10.dp))
+    }
+}
+
+@Composable
+private fun SplashScreen() {
+    Box(Modifier.fillMaxSize().background(Black), contentAlignment = Alignment.Center) {
+        BrandMark()
+    }
+}
+
+@Composable
+private fun DemoLoginScreen(onContinue: () -> Unit) {
+    var phone by remember { mutableStateOf("") }
+    var name by remember { mutableStateOf("") }
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = Gold, unfocusedBorderColor = Gold.copy(alpha = .35f),
+        focusedTextColor = Cream, unfocusedTextColor = Cream,
+        focusedLabelColor = Gold, unfocusedLabelColor = Cream.copy(alpha = .6f),
+        cursorColor = Gold
+    )
+    Column(
+        Modifier.fillMaxSize().background(Black).padding(horizontal = 28.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        BrandMark()
+        Spacer(Modifier.height(54.dp))
+        Text("Добро пожаловать", color = Cream, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+        Text("Войдите, чтобы продолжить", color = Cream.copy(alpha = .6f), fontSize = 14.sp, modifier = Modifier.padding(top = 8.dp, bottom = 28.dp))
+        OutlinedTextField(
+            value = name, onValueChange = { name = it }, modifier = Modifier.fillMaxWidth(),
+            label = { Text("Ваше имя") }, singleLine = true, shape = RoundedCornerShape(14.dp), colors = fieldColors
+        )
+        Spacer(Modifier.height(14.dp))
+        OutlinedTextField(
+            value = phone, onValueChange = { phone = it }, modifier = Modifier.fillMaxWidth(),
+            label = { Text("Номер телефона") }, placeholder = { Text("+371 ...") },
+            singleLine = true, shape = RoundedCornerShape(14.dp), colors = fieldColors
+        )
+        Spacer(Modifier.height(22.dp))
+        Button(
+            onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black)
+        ) { Text("ПРОДОЛЖИТЬ", fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
+        TextButton(onClick = onContinue, modifier = Modifier.padding(top = 8.dp)) {
+            Text("Продолжить как гость", color = Gold)
+        }
+        Text("Демо-режим · SMS-проверка отключена", color = Cream.copy(alpha = .38f), fontSize = 11.sp, modifier = Modifier.padding(top = 24.dp))
+    }
+}
+
+@Composable
+private fun MenuScreen() {
     var language by remember { mutableStateOf("LV") }
     var selectedCategory by remember { mutableStateOf("Visi") }
     var cart by remember { mutableStateOf(mapOf<String, Int>()) }
