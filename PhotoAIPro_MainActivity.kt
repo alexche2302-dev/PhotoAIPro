@@ -30,6 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
@@ -181,7 +184,7 @@ fun PhotoAIApp() {
                         Image(bitmap = preview.asImageBitmap(), contentDescription = "Предпросмотр фотографии",
                             modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                         if (brushMode && !showOriginal) {
-                            Canvas(Modifier.fillMaxSize()) {
+                            Canvas(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }) {
                                 val bmp = source
                                 if (bmp != null) {
                                     val scale = minOf(size.width / bmp.width, size.height / bmp.height)
@@ -192,16 +195,23 @@ fun PhotoAIApp() {
                                     strokes.forEach { stroke ->
                                         val pts = stroke.points.map { Offset(left + it.x * dw, top + it.y * dh) }
                                         val radius = brushSize * minOf(dw, dh) / 2f
-                                        if (pts.size == 1) drawCircle(
-                                            color = if (stroke.erase) Color.Red.copy(alpha = 0.18f) else Color(0xFFC9A66B).copy(alpha = 0.35f),
-                                            radius = radius, center = pts[0])
+                                        if (pts.size == 1) {
+                                            if (stroke.erase) {
+                                                drawCircle(color = Color.Transparent, radius = radius, center = pts[0], blendMode = BlendMode.Clear)
+                                            } else {
+                                                drawCircle(color = Color(0xFFC9A66B).copy(alpha = 0.35f), radius = radius, center = pts[0])
+                                            }
+                                        }
                                         else {
                                             val path = Path().apply {
                                                 moveTo(pts.first().x, pts.first().y)
                                                 pts.drop(1).forEach { lineTo(it.x, it.y) }
                                             }
-                                            drawPath(path, if (stroke.erase) Color.Red.copy(alpha = 0.55f) else Color(0xFFC9A66B).copy(alpha = 0.55f),
-                                                style = DrawStroke(width = radius * 2f))
+                                            if (stroke.erase) {
+                                                drawPath(path, Color.Transparent, style = DrawStroke(width = radius * 2f), blendMode = BlendMode.Clear)
+                                            } else {
+                                                drawPath(path, Color(0xFFC9A66B).copy(alpha = 0.55f), style = DrawStroke(width = radius * 2f))
+                                            }
                                         }
                                     }
                                 }
