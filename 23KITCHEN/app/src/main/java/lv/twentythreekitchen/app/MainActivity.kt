@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 
-private val Black = Color(0xFF101010)
+private val Black = Color(0xFF000000)
 private val Panel = Color(0xFF1C1C1C)
 private val Gold = Color(0xFFD6B56D)
 private val Cream = Color(0xFFF4EFE5)
@@ -272,7 +272,7 @@ private fun MenuScreen() {
                 }
 
                 Row(
-                    Modifier.fillMaxWidth().background(Color(0xFF171717)).padding(16.dp),
+                    Modifier.fillMaxWidth().background(Black).padding(16.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
