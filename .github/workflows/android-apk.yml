@@ -2,6 +2,8 @@ name: Build Photo AI Pro APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
 
 jobs:
   build:
