@@ -34,6 +34,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.awaitEachGesture
+import androidx.compose.ui.input.pointer.awaitFirstDown
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -113,7 +115,7 @@ fun PhotoAIApp() {
                         Text("PHOTO AI", color = Color(0xFFC9A66B), style = MaterialTheme.typography.labelLarge)
                         Text("PRO", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
                     }
-                    Text("РУССКАЯ ВЕРСИЯ · 0.5", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                    Text("РУССКАЯ ВЕРСИЯ · 0.6", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
                 }
                 Spacer(Modifier.height(16.dp))
                 Box(Modifier.fillMaxWidth().height(360.dp).background(Color(0xFF242424), RoundedCornerShape(18.dp)),
@@ -122,7 +124,7 @@ fun PhotoAIApp() {
                         Image(bitmap = preview.asImageBitmap(), contentDescription = "Предпросмотр фотографии",
                             modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
                         if (brushMode && !showOriginal) {
-                            Canvas(Modifier.fillMaxSize().pointerInput(source, brushMode, eraseMode, brushSize) {
+                            Canvas(Modifier.fillMaxSize().pointerInput(source, brushMode) {
                                 fun mapPoint(p: Offset): Offset? {
                                     val bmp = source ?: return null
                                     val scale = minOf(size.width / bmp.width, size.height / bmp.height)
@@ -133,22 +135,32 @@ fun PhotoAIApp() {
                                     if (p.x < left || p.x > left + dw || p.y < top || p.y > top + dh) return null
                                     return Offset((p.x - left) / dw, (p.y - top) / dh)
                                 }
-                                detectDragGestures(
-                                    onDragStart = { p ->
-                                        mapPoint(p)?.let { point ->
-                                            strokes = currentStrokes + BrushStroke(listOf(point), eraseMode)
-                                        }
-                                    },
-                                    onDrag = { change, _ ->
-                                        change.consume()
-                                        mapPoint(change.position)?.let { point ->
-                                            val last = currentStrokes.lastOrNull()
-                                            if (last != null && last.erase == eraseMode) {
-                                                strokes = currentStrokes.dropLast(1) + last.copy(points = last.points + point)
+                                awaitEachGesture {
+                                    val down = awaitFirstDown(requireUnconsumed = false)
+                                    // A gesture that starts on the photo belongs to the brush, not the page scroll.
+                                    down.consume()
+                                    val first = mapPoint(down.position)
+                                    if (first != null) {
+                                        val eraseThisStroke = eraseMode
+                                        val activePoints = mutableListOf(first)
+                                        val activeStroke = BrushStroke(activePoints.toList(), eraseThisStroke)
+                                        val working = currentStrokes.toMutableList()
+                                        working.add(activeStroke)
+                                        strokes = working.toList()
+                                        do {
+                                            val event = awaitPointerEvent()
+                                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                                            if (change.pressed) {
+                                                change.consume()
+                                                mapPoint(change.position)?.let { point ->
+                                                    activePoints.add(point)
+                                                    working[working.lastIndex] = BrushStroke(activePoints.toList(), eraseThisStroke)
+                                                    strokes = working.toList()
+                                                }
                                             }
-                                        }
+                                        } while (change.pressed)
                                     }
-                                )
+                                }
                             }) {
                                 val bmp = source
                                 if (bmp != null) {
