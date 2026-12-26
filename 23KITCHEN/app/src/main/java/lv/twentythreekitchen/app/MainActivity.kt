@@ -227,6 +227,13 @@ private fun MenuScreen() {
     var cartOpen by remember { mutableStateOf(false) }
 
     val categories = listOf("Visi", "Aukstie rolli", "Karstie rolli", "Tempura", "Suši komplekti", "Sushidogs", "Zupas", "Tartar", "Salāti", "Poke", "Uzkodas", "Dzērieni")
+    val categoryLabels = if (language == "RU") mapOf(
+        "Visi" to "Все", "Aukstie rolli" to "Холодные роллы",
+        "Karstie rolli" to "Тёплые роллы", "Tempura" to "Темпура",
+        "Suši komplekti" to "Сеты", "Sushidogs" to "Сушидоги",
+        "Zupas" to "Супы", "Tartar" to "Тартары", "Salāti" to "Салаты",
+        "Poke" to "Поке", "Uzkodas" to "Закуски", "Dzērieni" to "Напитки"
+    ) else categories.associateWith { it }
     val total = menu.sumOf { it.price * (cart[it.name] ?: 0) }
     val count = cart.values.sum()
     val title = if (language == "LV") "Izvēlies savu favorītu" else "Выбери своё любимое"
@@ -270,7 +277,7 @@ private fun MenuScreen() {
                             FilterChip(
                                 selected = selectedCategory == item,
                                 onClick = { selectedCategory = item },
-                                label = { Text(item) },
+                                label = { Text(categoryLabels[item] ?: item) },
                                 colors = FilterChipDefaults.filterChipColors(
                                     selectedContainerColor = Gold,
                                     selectedLabelColor = Black,
@@ -311,7 +318,7 @@ private fun MenuScreen() {
                         }
                         item {
                             Text(
-                                "Kopā / Итого: %.2f €".format(total),
+                                (if (language == "LV") "Kopā: %.2f €" else "Итого: %.2f €").format(total),
                                 color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(vertical = 18.dp)
                             )
@@ -357,7 +364,7 @@ private fun MenuScreen() {
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column {
-                        Text("$count шт.", color = Cream.copy(alpha = .65f), fontSize = 11.sp)
+                        Text(if (language == "LV") "$count gab." else "$count шт.", color = Cream.copy(alpha = .65f), fontSize = 11.sp)
                         Text("%.2f €".format(total), color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     }
                     Button(
@@ -366,7 +373,7 @@ private fun MenuScreen() {
                     ) {
                         Icon(Icons.Default.ShoppingBag, null)
                         Spacer(Modifier.width(8.dp))
-                        Text(if (cartOpen) "MENU" else cartTitle)
+                        Text(if (cartOpen) { if (language == "LV") "ĒDIENKARTE" else "МЕНЮ" } else cartTitle)
                     }
                 }
             }
