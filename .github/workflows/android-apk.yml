@@ -27,6 +27,7 @@ jobs:
         run: |
           unzip -o "PhotoAIPro_CloudBuild_PhoneOnly .zip" -d /tmp/photoai
           unzip -o /tmp/photoai/PhotoAIPro_Android_MVP.zip -d .
+          cp PhotoAIPro_MainActivity.kt PhotoAIPro/app/src/main/java/com/photoaipro/MainActivity.kt
 
       - name: Upload source for inspection
         uses: actions/upload-artifact@v4
