@@ -31,6 +31,15 @@ private val Panel = Color(0xFF1C1C1C)
 private val Gold = Color(0xFFD6B56D)
 private val Cream = Color(0xFFF4EFE5)
 private const val BRAND_LOGO_URL = "https://static.tildacdn.net/tild3530-3664-4963-b933-623639623131/logo23.png"
+private val dishPhotos = mapOf(
+    "Kappa maki" to "https://images.bolt.eu/store/2023/2023-08-21/962a6626-f49b-4446-9162-7cc2cde54902.png",
+    "Sake maki" to "https://images.bolt.eu/store/2023/2023-08-21/d6c331a2-9937-4fbc-86b8-8e3a76a83064.png",
+    "Philadelphia" to "https://images.bolt.eu/store/2023/2023-08-21/107f45ba-5e20-4935-84b7-fc2ed60f6805.jpeg",
+    "Ebi tempura maki" to "https://images.bolt.eu/store/2026/2026-04-19/e35542a1-54a1-47e1-a99b-54a1f97d68a3.png",
+    "Miso zupa" to "https://images.bolt.eu/store/2026/2026-12-19/42085962548be02e389cb1917668337f_1260.jpeg",
+    "Poke ar tīģergarnelēm" to "https://images.bolt.eu/store/2023/2023-08-21/6e99c6f3-f438-4057-be68-f32b21b99724.png",
+    "Love 32 gab." to "https://images.bolt.eu/store/2023/2023-08-21/02d55826-fcd2-4c02-899b-78d1f84ac81c.png"
+)
 
 data class Dish(val name: String, val description: String, val price: Double, val category: String)
 
@@ -337,10 +346,20 @@ private fun MenuScreen() {
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Box(
-                                    Modifier.size(86.dp).background(Color(0xFF29251D), RoundedCornerShape(12.dp)),
+                                    Modifier.size(112.dp, 104.dp).background(Color(0xFF29251D), RoundedCornerShape(12.dp)),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Text("23", color = Gold.copy(alpha = .75f), fontSize = 27.sp, fontWeight = FontWeight.Black)
+                                    val photo = dishPhotos[dish.name]
+                                    if (photo != null) {
+                                        AsyncImage(
+                                            model = photo,
+                                            contentDescription = dish.name,
+                                            modifier = Modifier.fillMaxSize(),
+                                            contentScale = ContentScale.Crop
+                                        )
+                                    } else {
+                                        Text("23K", color = Gold.copy(alpha = .75f), fontSize = 23.sp, fontWeight = FontWeight.Black)
+                                    }
                                 }
                                 Spacer(Modifier.width(13.dp))
                                 Column(Modifier.weight(1f)) {
