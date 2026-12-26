@@ -173,7 +173,6 @@ fun PhotoAIApp() {
                                 }
                             } else Modifier
                         ),
-                        ),
                     contentAlignment = Alignment.Center
                 ) {
                     if (preview != null) {
