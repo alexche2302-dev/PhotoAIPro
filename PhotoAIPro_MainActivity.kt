@@ -1,0 +1,267 @@
+package com.photoaipro
+
+import android.content.ContentValues
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.graphics.RectF
+import android.net.Uri
+import android.os.Bundle
+import android.provider.MediaStore
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { PhotoAIApp() }
+    }
+}
+
+@Composable
+fun PhotoAIApp() {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var source by remember { mutableStateOf<Bitmap?>(null) }
+    var brightness by remember { mutableFloatStateOf(0f) }
+    var contrast by remember { mutableFloatStateOf(1f) }
+    var saturation by remember { mutableFloatStateOf(1f) }
+    var clarity by remember { mutableFloatStateOf(0f) }
+    var showOriginal by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf("Выберите фотографию, чтобы начать") }
+    var busy by remember { mutableStateOf(false) }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        if (uri != null) {
+            scope.launch {
+                busy = true
+                source = withContext(Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+                }
+                brightness = 0f
+                contrast = 1f
+                saturation = 1f
+                clarity = 0f
+                showOriginal = false
+                message = if (source != null) "Фото загружено" else "Не удалось открыть фото"
+                busy = false
+            }
+        }
+    }
+
+    val preview = remember(source, brightness, contrast, saturation, clarity, showOriginal) {
+        source?.let { if (showOriginal) it else editBitmap(it, brightness, contrast, saturation, clarity, 1600) }
+    }
+
+    MaterialTheme(colorScheme = darkColorScheme(
+        primary = Color(0xFFC9A66B),
+        background = Color(0xFF101010),
+        surface = Color(0xFF1B1B1B)
+    )) {
+        Surface(Modifier.fillMaxSize(), color = Color(0xFF101010)) {
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("PHOTO AI", color = Color(0xFFC9A66B), style = MaterialTheme.typography.labelLarge)
+                        Text("PRO", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
+                    }
+                    Text("РУССКАЯ ВЕРСИЯ · 0.2", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                }
+                Spacer(Modifier.height(18.dp))
+                Box(
+                    Modifier.fillMaxWidth().height(360.dp)
+                        .background(Color(0xFF242424), RoundedCornerShape(18.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (preview != null) {
+                        Image(
+                            bitmap = preview.asImageBitmap(),
+                            contentDescription = "Предпросмотр фотографии",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Fit
+                        )
+                    } else {
+                        Text("ВАША ФОТОГРАФИЯ", color = Color.Gray)
+                    }
+                    if (busy) CircularProgressIndicator(color = Color(0xFFC9A66B))
+                }
+                Spacer(Modifier.height(14.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = { picker.launch("image/*") }, modifier = Modifier.weight(1f)) {
+                        Text("Открыть фото")
+                    }
+                    OutlinedButton(
+                        onClick = { showOriginal = !showOriginal },
+                        enabled = source != null,
+                        modifier = Modifier.weight(1f)
+                    ) { Text(if (showOriginal) "Показать результат" else "До / После") }
+                }
+                Spacer(Modifier.height(18.dp))
+                Text("ЦВЕТ И СВЕТ", color = Color(0xFFC9A66B), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold)
+                EditorSlider("Яркость", brightness, -0.5f..0.5f, { brightness = it }, "%.2f")
+                EditorSlider("Контраст", contrast, 0.5f..1.8f, { contrast = it }, "%.2f")
+                EditorSlider("Насыщенность цвета", saturation, 0f..2f, { saturation = it }, "%.2f")
+                Spacer(Modifier.height(8.dp))
+                Text("ДЕТАЛИ", color = Color(0xFFC9A66B), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold)
+                EditorSlider("Чёткость", clarity, 0f..1.5f, { clarity = it }, "%.2f")
+                Text(
+                    "Чёткость усиливает контуры и мелкие детали. Если поднять её слишком высоко, может стать заметнее шум.",
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(12.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(onClick = {
+                        brightness = 0f
+                        contrast = 1f
+                        saturation = 1f
+                        clarity = 0f
+                        showOriginal = false
+                    }, enabled = source != null, modifier = Modifier.weight(1f)) { Text("Сбросить") }
+                    Button(
+                        onClick = {
+                            val bmp = source
+                            val b = brightness
+                            val c = contrast
+                            val s = saturation
+                            val sharp = clarity
+                            if (bmp != null) scope.launch {
+                                busy = true
+                                val saved = withContext(Dispatchers.IO) {
+                                    val result = editBitmap(bmp, b, c, s, sharp, Int.MAX_VALUE)
+                                    saveBitmap(context, result)
+                                }
+                                message = if (saved) "Готово! Фото сохранено в галерею" else "Не удалось сохранить фото"
+                                busy = false
+                            }
+                        },
+                        enabled = source != null && !busy,
+                        modifier = Modifier.weight(1f)
+                    ) { Text("Сохранить фото") }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(message, color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    "Обработка выполняется на телефоне. Это повышение резкости, а не AI-восстановление утраченных деталей.",
+                    color = Color.Gray,
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun EditorSlider(label: String, value: Float, range: ClosedFloatingPointRange<Float>, onChange: (Float) -> Unit, format: String) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 5.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, color = Color.White)
+            Text(String.format(java.util.Locale("ru", "RU"), format, value), color = Color(0xFFC9A66B))
+        }
+        Slider(value = value, onValueChange = onChange, valueRange = range)
+    }
+}
+
+fun editBitmap(input: Bitmap, brightness: Float, contrast: Float, saturation: Float, clarity: Float, maxSide: Int): Bitmap {
+    val scale = if (maxSide == Int.MAX_VALUE) 1f else minOf(1f, maxSide.toFloat() / maxOf(input.width, input.height))
+    val w = (input.width * scale).toInt().coerceAtLeast(1)
+    val h = (input.height * scale).toInt().coerceAtLeast(1)
+    val output = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(output)
+    val sat = ColorMatrix().apply { setSaturation(saturation) }
+    val c = contrast
+    val b = brightness * 255f
+    val adjust = ColorMatrix(floatArrayOf(
+        c,0f,0f,0f,b + 128f*(1-c),
+        0f,c,0f,0f,b + 128f*(1-c),
+        0f,0f,c,0f,b + 128f*(1-c),
+        0f,0f,0f,1f,0f
+    ))
+    sat.postConcat(adjust)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+        colorFilter = ColorMatrixColorFilter(sat)
+    }
+    canvas.drawBitmap(input, null, RectF(0f, 0f, w.toFloat(), h.toFloat()), paint)
+    return if (clarity > 0.001f) sharpenBitmap(output, clarity) else output
+}
+
+// Повышение локальной резкости по схеме unsharp mask.
+// Обработка построчная, чтобы не выделять огромные массивы для фото высокого разрешения.
+fun sharpenBitmap(input: Bitmap, amount: Float): Bitmap {
+    val strength = amount.coerceIn(0f, 1.5f)
+    if (strength <= 0.001f || input.width < 3 || input.height < 3) return input
+    val w = input.width
+    val h = input.height
+    val output = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val top = IntArray(w)
+    val middle = IntArray(w)
+    val bottom = IntArray(w)
+    val result = IntArray(w)
+    for (y in 0 until h) {
+        val yTop = (y - 1).coerceAtLeast(0)
+        val yBottom = (y + 1).coerceAtMost(h - 1)
+        input.getPixels(top, 0, w, 0, yTop, w, 1)
+        input.getPixels(middle, 0, w, 0, y, w, 1)
+        input.getPixels(bottom, 0, w, 0, yBottom, w, 1)
+        for (x in 0 until w) {
+            val xl = (x - 1).coerceAtLeast(0)
+            val xr = (x + 1).coerceAtMost(w - 1)
+            val center = middle[x]
+            val alpha = (center ushr 24) and 255
+            fun channel(shift: Int): Int {
+                val current = (center ushr shift) and 255
+                val neighbors = ((middle[xl] ushr shift) and 255) +
+                    ((middle[xr] ushr shift) and 255) +
+                    ((top[x] ushr shift) and 255) +
+                    ((bottom[x] ushr shift) and 255)
+                return (current + strength * (4f * current - neighbors) / 4f).toInt().coerceIn(0, 255)
+            }
+            result[x] = (alpha shl 24) or (channel(16) shl 16) or (channel(8) shl 8) or channel(0)
+        }
+        output.setPixels(result, 0, w, 0, y, w, 1)
+    }
+    return output
+}
+
+fun saveBitmap(context: android.content.Context, bitmap: Bitmap): Boolean {
+    return try {
+        val values = ContentValues().apply {
+            put(MediaStore.Images.Media.DISPLAY_NAME, "PhotoAI_${System.currentTimeMillis()}.jpg")
+            put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+            put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/PhotoAIPro")
+        }
+        val uri = context.contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values) ?: return false
+        context.contentResolver.openOutputStream(uri)?.use {
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 95, it)
+        } ?: return false
+        true
+    } catch (_: Exception) { false }
+}
