@@ -109,17 +109,17 @@ fun PhotoAIApp() {
         primary = Color(0xFFC9A66B), background = Color(0xFF101010), surface = Color(0xFF1B1B1B)
     )) {
         Surface(Modifier.fillMaxSize(), color = Color(0xFF101010)) {
-            Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(18.dp),
+            Column(Modifier.fillMaxSize().padding(14.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("PHOTO AI", color = Color(0xFFC9A66B), style = MaterialTheme.typography.labelLarge)
                         Text("PRO", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
                     }
-                    Text("РУССКАЯ ВЕРСИЯ · 0.7", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                    Text("РУССКАЯ ВЕРСИЯ · 0.8", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
                 }
                 Spacer(Modifier.height(16.dp))
-                Box(Modifier.fillMaxWidth().height(360.dp).background(Color(0xFF242424), RoundedCornerShape(18.dp)),
+                Box(Modifier.fillMaxWidth().height(290.dp).background(Color(0xFF242424), RoundedCornerShape(18.dp)),
                     contentAlignment = Alignment.Center) {
                     if (preview != null) {
                         Image(bitmap = preview.asImageBitmap(), contentDescription = "Предпросмотр фотографии",
@@ -200,8 +200,9 @@ fun PhotoAIApp() {
                 Spacer(Modifier.height(12.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FilterChip(selected = !brushMode, onClick = { brushMode = false }, label = { Text("Вся фотография") }, modifier = Modifier.weight(1f))
-                    FilterChip(selected = brushMode, onClick = { brushMode = true }, label = { Text("Кисть / область") }, modifier = Modifier.weight(1f))
+                    FilterChip(selected = brushMode, onClick = { brushMode = true }, label = { Row(verticalAlignment = Alignment.CenterVertically) { BrushGlyph(); Spacer(Modifier.width(5.dp)); Text("Кисть / область") } }, modifier = Modifier.weight(1f))
                 }
+                Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
                 if (!brushMode) {
                     Text("ЦВЕТ И СВЕТ", color = Color(0xFFC9A66B), modifier = Modifier.fillMaxWidth(), fontWeight = FontWeight.Bold)
                     EditorSlider("Яркость", brightness, -0.5f..0.5f, { brightness = it }, "%.2f")
@@ -254,6 +255,8 @@ fun PhotoAIApp() {
                 Text(message, color = Color.LightGray, style = MaterialTheme.typography.bodySmall)
                 Text("Обработка выполняется на телефоне. Локальная кисть корректирует только выделенную область.",
                     color = Color.Gray, style = MaterialTheme.typography.bodySmall)
+
+                }
             }
         }
     }
