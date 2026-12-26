@@ -34,6 +34,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke as DrawStroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.pointerInteropFilter
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -71,6 +74,9 @@ fun PhotoAIApp() {
     var eraseMode by remember { mutableStateOf(false) }
     var brushMode by remember { mutableStateOf(false) }
     var strokes by remember { mutableStateOf<List<BrushStroke>>(emptyList()) }
+    var activeBrushPoints by remember { mutableStateOf<MutableList<Offset>?>(null) }
+    var touchDebug by remember { mutableStateOf("Ожидание касания") }
+    var photoAreaSize by remember { mutableStateOf(IntSize.Zero) }
     val currentStrokes by rememberUpdatedState(strokes)
     var showOriginal by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf("Выберите фотографию, чтобы начать") }
@@ -116,51 +122,57 @@ fun PhotoAIApp() {
                         Text("PHOTO AI", color = Color(0xFFC9A66B), style = MaterialTheme.typography.labelLarge)
                         Text("PRO", color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.headlineMedium)
                     }
-                    Text("РУССКАЯ ВЕРСИЯ · 0.9", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
+                    Text("РУССКАЯ ВЕРСИЯ · 1.0", color = Color.LightGray, style = MaterialTheme.typography.labelSmall)
                 }
                 Spacer(Modifier.height(16.dp))
                 Box(
                     Modifier.fillMaxWidth().height(290.dp)
                         .background(Color(0xFF242424), RoundedCornerShape(18.dp))
+                        .onSizeChanged { photoAreaSize = it }
                         .then(
                             if (brushMode && source != null && !showOriginal) {
-                                Modifier.pointerInput(source, brushMode, eraseMode, brushSize) {
-                                    fun mapPoint(p: Offset): Offset? {
+                                Modifier.pointerInteropFilter { event ->
+                                    fun mapPoint(x: Float, y: Float): Offset? {
                                         val bmp = source ?: return null
-                                        val scale = minOf(size.width / bmp.width, size.height / bmp.height)
+                                        val w = photoAreaSize.width.toFloat()
+                                        val h = photoAreaSize.height.toFloat()
+                                        if (w <= 0f || h <= 0f) return null
+                                        val scale = minOf(w / bmp.width, h / bmp.height)
                                         val dw = bmp.width * scale
                                         val dh = bmp.height * scale
-                                        val left = (size.width - dw) / 2f
-                                        val top = (size.height - dh) / 2f
-                                        if (p.x < left || p.x > left + dw || p.y < top || p.y > top + dh) return null
-                                        return Offset((p.x - left) / dw, (p.y - top) / dh)
+                                        val left = (w - dw) / 2f
+                                        val top = (h - dh) / 2f
+                                        if (x < left || x > left + dw || y < top || y > top + dh) return null
+                                        return Offset((x - left) / dw, (y - top) / dh)
                                     }
-                                    var activePoints = mutableListOf<Offset>()
-                                    var workingStrokes = emptyList<BrushStroke>()
-                                    detectDragGestures(
-                                        onDragStart = { position ->
-                                            val point = mapPoint(position)
+                                    when (event.actionMasked) {
+                                        android.view.MotionEvent.ACTION_DOWN -> {
+                                            val point = mapPoint(event.x, event.y)
+                                            activeBrushPoints = if (point != null) mutableListOf(point) else null
                                             if (point != null) {
-                                                activePoints = mutableListOf(point)
-                                                workingStrokes = currentStrokes + BrushStroke(activePoints.toList(), eraseMode)
-                                                strokes = workingStrokes
+                                                strokes = strokes + BrushStroke(listOf(point), eraseMode)
+                                                touchDebug = "Касание получено"
+                                            } else touchDebug = "Коснись самой фотографии"
+                                            true
+                                        }
+                                        android.view.MotionEvent.ACTION_MOVE -> {
+                                            val points = activeBrushPoints
+                                            val point = mapPoint(event.x, event.y)
+                                            if (points != null && point != null) {
+                                                points.add(point)
+                                                strokes = strokes.dropLast(1) + BrushStroke(points.toList(), eraseMode)
                                             }
-                                        },
-                                        onDrag = { change, _ ->
-                                            change.consume()
-                                            mapPoint(change.position)?.let { point ->
-                                                if (activePoints.isNotEmpty()) {
-                                                    activePoints.add(point)
-                                                    workingStrokes = currentStrokes.dropLast(1) + BrushStroke(activePoints.toList(), eraseMode)
-                                                    strokes = workingStrokes
-                                                }
-                                            }
-                                        },
-                                        onDragEnd = { activePoints = mutableListOf() },
-                                        onDragCancel = { activePoints = mutableListOf() }
-                                    )
+                                            true
+                                        }
+                                        android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> {
+                                            activeBrushPoints = null
+                                            true
+                                        }
+                                        else -> true
+                                    }
                                 }
                             } else Modifier
+                        ),
                         ),
                     contentAlignment = Alignment.Center
                 ) {
@@ -197,7 +209,7 @@ fun PhotoAIApp() {
                     } else Text("ВАША ФОТОГРАФИЯ", color = Color.Gray)
                     if (brushMode && source != null && !showOriginal) {
                         Text(
-                            "Штрихов: ${strokes.size}",
+                            "Штрихов: ${strokes.size} · ${touchDebug}",
                             color = Color(0xFFC9A66B),
                             modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
                             style = MaterialTheme.typography.labelMedium
