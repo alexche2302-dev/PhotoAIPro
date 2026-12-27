@@ -313,21 +313,18 @@ private fun MenuScreen() {
     var language by remember { mutableStateOf("LV") }
     var selectedCategory by remember { mutableStateOf("Visi") }
     var cart by remember { mutableStateOf(mapOf<String, Int>()) }
-    var cartOpen by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf("home") }
 
     val categories = listOf("Visi", "Aukstie rolli", "Karstie rolli", "Tempura", "Suši komplekti", "Sushidogs", "Zupas", "Tartar", "Salāti", "Poke", "Uzkodas", "Dzērieni")
     val categoryLabels = if (language == "RU") mapOf(
-        "Visi" to "Все", "Aukstie rolli" to "Холодные роллы",
-        "Karstie rolli" to "Тёплые роллы", "Tempura" to "Темпура",
-        "Suši komplekti" to "Сеты", "Sushidogs" to "Сушидоги",
+        "Visi" to "Все", "Aukstie rolli" to "Холодные роллы", "Karstie rolli" to "Тёплые роллы",
+        "Tempura" to "Темпура", "Suši komplekti" to "Сеты", "Sushidogs" to "Сушидоги",
         "Zupas" to "Супы", "Tartar" to "Тартары", "Salāti" to "Салаты",
         "Poke" to "Поке", "Uzkodas" to "Закуски", "Dzērieni" to "Напитки"
     ) else categories.associateWith { it }
     val total = menu.sumOf { it.price * (cart[it.name] ?: 0) }
     val count = cart.values.sum()
-    val title = if (language == "LV") "Izvēlies savu favorītu" else "Выбери своё любимое"
-    val cartTitle = if (language == "LV") "Grozs" else "Корзина"
-    val disabledText = if (language == "LV") "Priekšskatījuma režīms — pasūtījumi ir atspējoti" else "Режим просмотра — заказы отключены"
+    val isRu = language == "RU"
 
     MaterialTheme(colorScheme = darkColorScheme(
         background = Black, surface = Panel, primary = Gold, onPrimary = Black,
@@ -336,147 +333,241 @@ private fun MenuScreen() {
         Surface(Modifier.fillMaxSize(), color = Black) {
             Column {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    BrandMark(Modifier.size(62.dp))
+                    BrandMark(Modifier.size(66.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        TextButton(onClick = { language = if (language == "LV") "RU" else "LV" }) {
-                            Text(language, color = Gold)
+                        TextButton(onClick = { language = if (isRu) "LV" else "RU" }) {
+                            Text(language, color = Gold, fontWeight = FontWeight.Bold)
                         }
-                        IconButton(onClick = { cartOpen = !cartOpen }) {
-                            BadgedBox(badge = { if (count > 0) Badge { Text(count.toString()) } }) {
-                                Icon(Icons.Default.ShoppingBag, contentDescription = cartTitle, tint = Gold)
-                            }
-                        }
-                    }
-                }
-                Text(
-                    if (cartOpen) cartTitle else title,
-                    color = Cream, fontSize = 23.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp)
-                )
-                if (!cartOpen) {
-                    LazyRow(
-                        contentPadding = PaddingValues(horizontal = 14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(categories) { item ->
-                            FilterChip(
-                                selected = selectedCategory == item,
-                                onClick = { selectedCategory = item },
-                                label = { Text(categoryLabels[item] ?: item) },
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = Gold,
-                                    selectedLabelColor = Black,
-                                    labelColor = Cream
-                                )
-                            )
+                        TextButton(onClick = { page = "cart" }) {
+                            Text("▣  $count", color = Gold, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
 
-                if (cartOpen) {
-                    val chosen = menu.filter { (cart[it.name] ?: 0) > 0 }
-                    LazyColumn(
-                        Modifier.weight(1f),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        items(chosen) { dish ->
-                            Row(
-                                Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(dish.name, color = Cream, fontWeight = FontWeight.Bold)
-                                    Text("%.2f €".format(dish.price), color = Gold)
-                                }
-                                IconButton(onClick = {
-                                    cart = cart.toMutableMap().also {
-                                        val n = (it[dish.name] ?: 0) - 1
-                                        if (n <= 0) it.remove(dish.name) else it[dish.name] = n
+                when (page) {
+                    "home" -> {
+                        LazyColumn(
+                            Modifier.weight(1f),
+                            contentPadding = PaddingValues(bottom = 20.dp),
+                            verticalArrangement = Arrangement.spacedBy(18.dp)
+                        ) {
+                            item {
+                                Box(
+                                    Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                                        .height(250.dp)
+                                        .background(Panel, RoundedCornerShape(22.dp))
+                                ) {
+                                    AsyncImage(
+                                        model = dishPhotos["Passion 32 gab."],
+                                        contentDescription = "23KITCHEN sushi set",
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                    Box(Modifier.fillMaxSize().background(Color(0x99000000)))
+                                    Column(
+                                        Modifier.align(Alignment.BottomStart).padding(22.dp)
+                                    ) {
+                                        Text("23KITCHEN  ·  RIGA", color = Gold, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                                        Spacer(Modifier.height(8.dp))
+                                        Text(if (isRu) "ВКУС, КОТОРЫЙ\nЗАПОМИНАЕТСЯ" else "GARŠA, KAS\nPALIEK ATMIŅĀ",
+                                            color = Cream, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.Black)
+                                        Spacer(Modifier.height(14.dp))
+                                        Button(
+                                            onClick = { page = "menu"; selectedCategory = "Visi" },
+                                            colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black),
+                                            shape = RoundedCornerShape(12.dp)
+                                        ) {
+                                            Text(if (isRu) "СМОТРЕТЬ МЕНЮ  →" else "SKATĪT ĒDIENKARTI  →", fontWeight = FontWeight.Bold)
+                                        }
                                     }
-                                }) { Icon(Icons.Default.Remove, null, tint = Gold) }
-                                Text((cart[dish.name] ?: 0).toString(), color = Cream)
-                                IconButton(onClick = {
-                                    cart = cart.toMutableMap().also { it[dish.name] = (it[dish.name] ?: 0) + 1 }
-                                }) { Icon(Icons.Default.Add, null, tint = Gold) }
+                                }
                             }
-                        }
-                        item {
-                            Text(
-                                (if (language == "LV") "Kopā: %.2f €" else "Итого: %.2f €").format(total),
-                                color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(vertical = 18.dp)
-                            )
-                            Text(disabledText, color = Cream.copy(alpha = .6f), fontSize = 12.sp)
+                            item {
+                                Column(Modifier.padding(horizontal = 18.dp)) {
+                                    Text(if (isRu) "Выбирай настроение" else "Izvēlies savu noskaņu",
+                                        color = Cream, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                                    Text(if (isRu) "Свежие роллы, горячая темпура и любимые сеты"
+                                        else "Svaigi rolli, karsta tempura un iecienītie komplekti",
+                                        color = Cream.copy(alpha = .58f), fontSize = 12.sp,
+                                        modifier = Modifier.padding(top = 5.dp))
+                                }
+                            }
+                            item {
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    val quick = listOf("Aukstie rolli", "Karstie rolli", "Tempura", "Suši komplekti", "Poke")
+                                    items(quick) { category ->
+                                        val label = categoryLabels[category] ?: category
+                                        Column(
+                                            Modifier.width(145.dp).height(88.dp)
+                                                .background(Panel, RoundedCornerShape(16.dp))
+                                                .padding(13.dp)
+                                                .then(Modifier),
+                                            verticalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text("✦", color = Gold, fontSize = 18.sp)
+                                            Text(label, color = Cream, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                        }
+                                    }
+                                }
+                            }
+                            item {
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 18.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(if (isRu) "Популярное" else "Populārākie", color = Cream, fontSize = 21.sp, fontWeight = FontWeight.Bold)
+                                    TextButton(onClick = { page = "menu"; selectedCategory = "Visi" }) {
+                                        Text(if (isRu) "Всё меню →" else "Visa ēdienkarte →", color = Gold)
+                                    }
+                                }
+                            }
+                            items(menu.filter { it.name in listOf("Philadelphia", "Passion 32 gab.", "Cream") }) { dish ->
+                                Row(
+                                    Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                                        .background(Panel, RoundedCornerShape(17.dp)).padding(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    AsyncImage(
+                                        model = dishPhotos[dish.name], contentDescription = dish.name,
+                                        modifier = Modifier.size(100.dp).background(Color(0xFF29251D), RoundedCornerShape(12.dp)),
+                                        contentScale = ContentScale.Crop
+                                    )
+                                    Spacer(Modifier.width(13.dp))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(dish.name, color = Cream, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                        Text(dish.description, color = Cream.copy(alpha = .6f), fontSize = 11.sp, maxLines = 2)
+                                        Spacer(Modifier.height(7.dp))
+                                        Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold)
+                                    }
+                                    FilledIconButton(
+                                        onClick = { cart = cart.toMutableMap().also { it[dish.name] = (it[dish.name] ?: 0) + 1 } },
+                                        colors = IconButtonDefaults.filledIconButtonColors(containerColor = Gold, contentColor = Black)
+                                    ) { Icon(Icons.Default.Add, null) }
+                                }
+                            }
                         }
                     }
-                } else {
-                    LazyColumn(
-                        Modifier.weight(1f),
-                        contentPadding = PaddingValues(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(menu.filter { selectedCategory == "Visi" || it.category == selectedCategory }) { dish ->
-                            Row(
-                                Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(14.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                    "menu" -> {
+                        Column {
+                            Text(if (isRu) "Меню" else "Ēdienkarte", color = Cream, fontSize = 23.sp,
+                                fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
+                            LazyRow(
+                                contentPadding = PaddingValues(horizontal = 14.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Box(
-                                    Modifier.size(112.dp, 104.dp).background(Color(0xFF29251D), RoundedCornerShape(12.dp)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    val photo = dishPhotos[dish.name]
-                                    if (photo != null) {
-                                        AsyncImage(
-                                            model = photo,
-                                            contentDescription = dish.name,
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentScale = ContentScale.Crop
+                                items(categories) { item ->
+                                    FilterChip(
+                                        selected = selectedCategory == item,
+                                        onClick = { selectedCategory = item },
+                                        label = { Text(categoryLabels[item] ?: item) },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = Gold, selectedLabelColor = Black, labelColor = Cream
                                         )
-                                    } else {
-                                        Text("23K", color = Gold.copy(alpha = .75f), fontSize = 23.sp, fontWeight = FontWeight.Black)
+                                    )
+                                }
+                            }
+                            LazyColumn(
+                                Modifier.weight(1f),
+                                contentPadding = PaddingValues(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                items(menu.filter { selectedCategory == "Visi" || it.category == selectedCategory }) { dish ->
+                                    Row(
+                                        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(14.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Box(
+                                            Modifier.size(112.dp, 104.dp).background(Color(0xFF29251D), RoundedCornerShape(12.dp)),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            val photo = dishPhotos[dish.name]
+                                            if (photo != null) AsyncImage(
+                                                model = photo, contentDescription = dish.name,
+                                                modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
+                                            ) else Text("23K", color = Gold, fontSize = 23.sp, fontWeight = FontWeight.Black)
+                                        }
+                                        Spacer(Modifier.width(13.dp))
+                                        Column(Modifier.weight(1f)) {
+                                            Text(dish.name, color = Cream, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                            Text(dish.description, color = Cream.copy(alpha = .65f), fontSize = 11.sp, lineHeight = 15.sp)
+                                            Spacer(Modifier.height(6.dp))
+                                            Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold)
+                                        }
+                                        FilledIconButton(
+                                            onClick = { cart = cart.toMutableMap().also { it[dish.name] = (it[dish.name] ?: 0) + 1 } },
+                                            colors = IconButtonDefaults.filledIconButtonColors(containerColor = Gold, contentColor = Black)
+                                        ) { Icon(Icons.Default.Add, null) }
                                     }
                                 }
-                                Spacer(Modifier.width(13.dp))
-                                Column(Modifier.weight(1f)) {
-                                    Text(dish.name, color = Cream, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                    Text(dish.description, color = Cream.copy(alpha = .65f), fontSize = 11.sp, lineHeight = 15.sp)
-                                    Spacer(Modifier.height(6.dp))
-                                    Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold)
-                                }
-                                FilledIconButton(
-                                    onClick = { cart = cart.toMutableMap().also { it[dish.name] = (it[dish.name] ?: 0) + 1 } },
-                                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = Gold, contentColor = Black)
-                                ) { Icon(Icons.Default.Add, null) }
                             }
+                        }
+                    }
+                    else -> {
+                        Column(Modifier.weight(1f).fillMaxWidth().padding(18.dp)) {
+                            Text(if (isRu) "Корзина" else "Grozs", color = Cream, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                            val chosen = menu.filter { (cart[it.name] ?: 0) > 0 }
+                            if (chosen.isEmpty()) {
+                                Text(if (isRu) "Корзина пока пуста" else "Grozs pagaidām ir tukšs",
+                                    color = Cream.copy(alpha = .6f), modifier = Modifier.padding(top = 30.dp))
+                            } else {
+                                LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    items(chosen) { dish ->
+                                        Row(
+                                            Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(14.dp)).padding(12.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(dish.name, color = Cream, fontWeight = FontWeight.Bold)
+                                                Text("%.2f €".format(dish.price), color = Gold)
+                                            }
+                                            IconButton(onClick = {
+                                                cart = cart.toMutableMap().also {
+                                                    val n = (it[dish.name] ?: 0) - 1
+                                                    if (n <= 0) it.remove(dish.name) else it[dish.name] = n
+                                                }
+                                            }) { Icon(Icons.Default.Remove, null, tint = Gold) }
+                                            Text((cart[dish.name] ?: 0).toString(), color = Cream)
+                                            IconButton(onClick = {
+                                                cart = cart.toMutableMap().also { it[dish.name] = (it[dish.name] ?: 0) + 1 }
+                                            }) { Icon(Icons.Default.Add, null, tint = Gold) }
+                                        }
+                                    }
+                                }
+                            }
+                            Text((if (isRu) "Итого: %.2f €" else "Kopā: %.2f €").format(total),
+                                color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 18.dp))
+                            Text(if (isRu) "Режим просмотра — заказы отключены" else "Priekšskatījuma režīms — pasūtījumi ir atspējoti",
+                                color = Cream.copy(alpha = .55f), fontSize = 12.sp)
                         }
                     }
                 }
 
                 Row(
-                    Modifier.fillMaxWidth().background(Black).padding(16.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    Modifier.fillMaxWidth().background(Black).padding(horizontal = 10.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Text(if (language == "LV") "$count gab." else "$count шт.", color = Cream.copy(alpha = .65f), fontSize = 11.sp)
-                        Text("%.2f €".format(total), color = Gold, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    TextButton(onClick = { page = "home" }) {
+                        Text(if (isRu) "ГЛАВНАЯ" else "SĀKUMS", color = if (page == "home") Gold else Cream.copy(alpha = .55f), fontWeight = FontWeight.Bold)
                     }
-                    Button(
-                        onClick = { cartOpen = !cartOpen },
-                        colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black)
-                    ) {
-                        Icon(Icons.Default.ShoppingBag, null)
-                        Spacer(Modifier.width(8.dp))
-                        Text(if (cartOpen) { if (language == "LV") "ĒDIENKARTE" else "МЕНЮ" } else cartTitle)
+                    TextButton(onClick = { page = "menu" }) {
+                        Text(if (isRu) "МЕНЮ" else "ĒDIENKARTE", color = if (page == "menu") Gold else Cream.copy(alpha = .55f), fontWeight = FontWeight.Bold)
+                    }
+                    TextButton(onClick = { page = "cart" }) {
+                        Text(if (isRu) "КОРЗИНА ($count)" else "GROZS ($count)", color = if (page == "cart") Gold else Cream.copy(alpha = .55f), fontWeight = FontWeight.Bold)
                     }
                 }
             }
         }
     }
 }
-// Menu photo coverage expanded for the 23KITCHEN preview.
+ // Home screen refresh: premium black-and-gold landing page and bottom navigation.
+
