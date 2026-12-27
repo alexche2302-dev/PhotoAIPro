@@ -120,6 +120,60 @@ private val dishPhotos = mapOf(
     "Fanta 0.33l" to "https://images.bolt.eu/store/2023/2023-08-21/8049876e-326d-4ca6-a6df-b380f2471671.png"
 )
 
+
+private fun dishDescription(dish: Dish, isRu: Boolean): String {
+    if (!isRu) return dish.description
+    val ru = mapOf(
+        "Kappa maki" to "Ролл с огурцом", "Avokado maki" to "Ролл с авокадо", "Sake maki" to "Ролл с лососем",
+        "Maguro maki" to "Ролл с тунцом", "Unagi maki" to "Ролл с угрём, огурцом и соусом терияки",
+        "Ebi maki" to "Ролл с тигровой креветкой", "Sake yaki maki" to "Ролл с запечённым лососем",
+        "Surimi maki" to "Ролл с сурими", "Ebi tempura maki" to "Ролл с тигровой креветкой в темпуре",
+        "Philadelphia" to "Ролл с лососем, сливочным сыром и огурцом",
+        "Philadelphia white" to "Лосось, огурец, авокадо, сливочный сыр и кунжут",
+        "Philadelphia gold" to "Лосось, огурец, авокадо, сливочный сыр и икра масаго",
+        "California" to "Сурими, огурец, авокадо и икра масаго",
+        "Iron" to "Запечённый ролл с лососем, авокадо, масаго и сырным соусом",
+        "Brass" to "Сурими, авокадо, масаго и сырный соус",
+        "Passion 32 gab." to "Суши-сет, 32 кусочка", "Love 32 gab." to "Суши-сет, 32 кусочка",
+        "Crush 32 gab." to "Суши-сет, 32 кусочка", "Feelings 48 gab." to "Суши-сет, 48 кусочков",
+        "Dream 48 gab." to "Суши-сет, 48 кусочков",
+        "Sushidog ar vistu" to "Хрустящий ролл с курицей, томатной сальсой и салатом",
+        "Sushidog ar lasi" to "Лосось, авокадо, сливочный сыр и картофель пай",
+        "Miso zupa" to "Мисо-суп с тофу, грибами шиитаке и лапшой удон",
+        "Miso ar lasi" to "Мисо-суп с лососем, тофу, шиитаке и удоном",
+        "Miso ar tīģergarnelēm" to "Мисо-суп с тигровыми креветками, тофу, шиитаке и удоном",
+        "Laša tartars" to "Острый тартар из лосося с кремом из авокадо на хрустящем рисовом тосте",
+        "Tunča tartars" to "Тартар из тунца с томатным кремом на хрустящем рисовом тосте",
+        "Poke ar lasi" to "Лосось, огурец, авокадо, морковь по-корейски, руккола и чука",
+        "Poke ar tīģergarnelēm" to "Тигровые креветки, огурец, авокадо, руккола, чука и фурикакэ",
+        "Poke ar tīģergarnelēm tempūrā" to "Креветки темпура, огурец, авокадо, руккола и чука",
+        "Poke ar vistas fileju sous-vide" to "Курица су-вид, огурец, авокадо, руккола и чука",
+        "Vistas nageti 6 gab." to "Куриные наггетсы, 6 шт. Выберите соус",
+        "Salāti ar vistu" to "Курица, свежие огурцы, морковь по-корейски, салат и терияки",
+        "Salāti ar garnelēm" to "Креветки, помидоры, маринованные огурцы, салат и sweet chilli",
+        "Salāti ar tīģergarnelēm" to "Тигровые креветки, овощи гриль, салат и sweet chilli"
+    )
+    return ru[dish.name] ?: dish.description
+}
+private val allergenInfo = mapOf(
+    "Agate" to "1, 4", "Sake maki" to "4", "Maguro maki" to "4",
+    "Unagi maki" to "4, 7, 10, 12, 13", "Ebi maki" to "1, 5",
+    "Sake yaki maki" to "4, 10, 12", "Surimi maki" to "2, 4, 10, 12, 13",
+    "Ebi tempura maki" to "2, 4, 10, 12", "Philadelphia" to "1, 4",
+    "Philadelphia white" to "1, 4, 13", "Philadelphia gold" to "1, 4",
+    "California" to "1, 2, 4, 5, 8, 10", "Crimson" to "2, 4, 8, 10, 13",
+    "Bronze" to "1, 4, 5", "Cream" to "1, 4, 5", "Coral" to "12, 13, 14",
+    "Platinum" to "1, 2, 4", "Brown" to "2, 4, 5, 7, 10, 12, 13",
+    "Green" to "1, 7, 10", "Rubby" to "2, 5, 10, 12",
+    "Salmon tataki" to "1, 2, 4, 7, 12, 14", "Tuna tataki" to "1, 2, 4, 5, 7, 10, 12, 14",
+    "Silver" to "1, 2, 4, 10, 12, 13", "Copper" to "2, 4, 7, 10, 12, 13",
+    "Orange" to "1, 4, 5, 10, 13", "Pink" to "1, 4, 5, 10, 12",
+    "Red" to "1, 2, 7, 10, 12, 13", "Purple" to "1, 4, 7, 12",
+    "Glossy" to "1, 2, 4, 7, 10, 12", "Flame" to "4, 5, 10, 12, 13",
+    "Emerald" to "1, 5", "Garnet" to "4, 10, 12", "Sapphire" to "4, 7, 10, 12",
+    "Crystal" to "1, 5, 7, 10"
+)
+
 data class Dish(val name: String, val description: String, val price: Double, val category: String)
 
 private fun russianDescription(source: String): String {
@@ -264,6 +318,8 @@ class MainActivity : ComponentActivity() {
 private fun PreviewApp() {
     var splash by remember { mutableStateOf(true) }
     var authorized by remember { mutableStateOf(false) }
+    var accountName by remember { mutableStateOf("Александр") }
+    var accountPhone by remember { mutableStateOf("+371 2XXXXXXX") }
     var customerName by remember { mutableStateOf("Александр") }
     var customerPhone by remember { mutableStateOf("+371 26 232 316") }
     LaunchedEffect(Unit) {
@@ -379,7 +435,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.clickable { page = "home" }) { BrandMark(Modifier.size(66.dp)) }
+                    Box(Modifier.clickable { page = "home" }) { Box(Modifier.size(66.dp).clickable { page = "home" }, contentAlignment = Alignment.CenterStart) { BrandMark(Modifier.size(66.dp)) } }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (page != "home") TextButton(onClick = { page = "home" }) { Text("‹ " + if (isRu) "Назад" else "Atpakaļ", color = Gold) }
                         TextButton(onClick = { language = if (isRu) "LV" else "RU" }) {
@@ -513,7 +569,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                     Spacer(Modifier.width(13.dp))
                                     Column(Modifier.weight(1f)) {
                                         Text(dish.name, color = Cream, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                        Text(dish.description, color = Cream.copy(alpha = .6f), fontSize = 11.sp, maxLines = 2)
+                                        Text(dishDescription(dish, isRu), color = Cream.copy(alpha = .6f), fontSize = 11.sp, maxLines = 2)
                                         Spacer(Modifier.height(7.dp))
                                         Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold)
                                     }
@@ -639,7 +695,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                     }
                     "profile" -> {
                         Column(Modifier.weight(1f).fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            Text(if (isRu) "Профиль" else "Profils", color = Cream, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                            Text(if (isRu) "Личный кабинет" else "Mans profils", color = Cream, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                             Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp)).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                                 BrandMark(Modifier.size(76.dp))
                                 Spacer(Modifier.width(14.dp))
@@ -671,7 +727,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                             if (favorites.isEmpty()) Text(if (isRu) "Сохраняйте любимые блюда, нажав ☆ в карточке блюда." else "Saglabājiet iecienītos ēdienus, nospiežot ☆ pie ēdiena.", color = Cream.copy(alpha = .6f))
                             else favorites.forEach { name -> TextButton(onClick = { selectedDish = menu.firstOrNull { it.name == name } }) { Text("★  $name", color = Gold) } }
                             HorizontalDivider(color = Gold.copy(alpha = .25f))
-                            Text(if (isRu) "Информация" else "Informācija", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(if (isRu) "Мои заказы" else "Mani pasūtījumi", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)\n                            Text(if (isRu) "История заказов появится после подключения сайта. Пока это демонстрационный экран." else "Pasūtījumu vēsture būs pieejama pēc vietnes pieslēgšanas. Pagaidām šis ir demonstrācijas ekrāns.", color = Cream.copy(alpha = .6f), fontSize = 12.sp)\n                            listOf("Заказ № 024 · Выполнен · 32,00 €", "Заказ № 023 · Выполнен · 18,50 €", "Заказ № 022 · Выполнен · 26,00 €").forEach { Text("•  $it", color = Cream.copy(alpha = .8f), fontSize = 13.sp) }\n                            HorizontalDivider(color = Gold.copy(alpha = .25f))\n                            Text(if (isRu) "Бонусная программа" else "Bonusu programma", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)\n                            Text(if (isRu) "7 из 10 заказов" else "7 no 10 pasūtījumiem", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)\n                            Text(if (isRu) "На 10-й завершённый заказ — ролл в подарок! Счётчик демонстрационный." else "Par 10. pabeigto pasūtījumu — rollis dāvanā! Skaitītājs ir demonstrācijas.", color = Cream.copy(alpha = .65f), fontSize = 12.sp)\n                            LinearProgressIndicator(progress = { 0.7f }, modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Panel)\n                            Text(if (isRu) "Информация" else "Informācija", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             Text(if (isRu) "23KITCHEN · Рига" else "23KITCHEN · Rīga", color = Cream.copy(alpha = .75f))
                             Text(if (isRu) "Полное меню и актуальная информация — на официальном сайте." else "Pilna ēdienkarte un aktuālā informācija — oficiālajā vietnē.", color = Cream.copy(alpha = .6f), fontSize = 13.sp)
                             OutlinedButton(onClick = { page = "menu" }, border = androidx.compose.foundation.BorderStroke(1.dp, Gold), colors = ButtonDefaults.outlinedButtonColors(contentColor = Gold)) { Text(if (isRu) "Открыть меню" else "Atvērt ēdienkarti") }
