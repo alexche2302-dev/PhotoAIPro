@@ -1,14 +1,14 @@
 name: Build 23KITCHEN preview APK
 on:
   workflow_dispatch:
-concurrency:
-  group: 23kitchen-preview-${{ github.ref }}
-  cancel-in-progress: true
   push:
     branches: [ "23kitchen-preview" ]
     paths:
       - "23KITCHEN/**"
       - ".github/workflows/build-23kitchen.yml"
+concurrency:
+  group: 23kitchen-preview-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
