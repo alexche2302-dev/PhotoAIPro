@@ -131,6 +131,7 @@ private val dishPhotos = mapOf(
     "Poke ar tīģergarnelēm" to "https://images.bolt.eu/store/2023/2023-08-21/7e0514a1-9626-4de5-aef6-22f1095bfaa7.png",
     "Poke ar tīģergarnelēm tempūrā" to "https://images.bolt.eu/store/2023/2023-08-21/7e0514a1-9626-4de5-aef6-22f1095bfaa7.png",
     "Kartupeļi fri 200g." to "https://images.bolt.eu/store/2023/2023-08-21/52743320-501c-4a85-8f85-2e11c23cfe5d.png",
+    "Spring rolls 6gab." to "https://images.bolt.eu/store/2023/2023-08-21/613640b1-f305-4c49-a320-17a1d82c8dd8.png",
     "Tīģergarneles tempurā 6.gab" to "https://images.bolt.eu/store/2023/2023-08-21/23257942-bace-4114-899a-61f4f3f845c2.png",
     "Vistas nageti 6 gab." to "https://images.bolt.eu/store/2023/2023-08-21/076bc5d7-fdfa-4e5a-895d-01d84cea491c.png",
     "Jalapeno siera bumbiņas 6gab." to "https://images.bolt.eu/store/2023/2023-08-21/f499d31a-6cff-4fc9-9bf2-ad2511e8988d.png",
