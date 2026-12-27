@@ -151,27 +151,33 @@ private fun dishDescription(dish: Dish, isRu: Boolean): String {
         "Vistas nageti 6 gab." to "Куриные наггетсы, 6 шт. Выберите соус",
         "Salāti ar vistu" to "Курица, свежие огурцы, морковь по-корейски, салат и терияки",
         "Salāti ar garnelēm" to "Креветки, помидоры, маринованные огурцы, салат и sweet chilli",
-        "Salāti ar tīģergarnelēm" to "Тигровые креветки, овощи гриль, салат и sweet chilli"
+        "Salāti ar tīģergarnelēm" to "Тигровые креветки, овощи гриль, салат и sweet chilli",\n        "Poke ar lasi" to "Поке с лососем, огурцом, авокадо, морковью по-корейски, рукколой, чукой, фурикакэ и терияки",\n        "Poke ar tīģergarnelēm" to "Поке с тигровыми креветками, огурцом, авокадо, морковью по-корейски, рукколой, чукой, фурикакэ и терияки",\n        "Poke ar tīģergarnelēm tempūrā" to "Поке с тигровыми креветками темпура, огурцом, авокадо, морковью по-корейски, рукколой, чукой, фурикакэ и терияки",\n        "Poke ar vistas fileju sous-vide" to "Поке с куриным филе су-вид, огурцом, авокадо, морковью по-корейски, рукколой, чукой, фурикакэ и терияки",\n        "Kartupeļi fri 200g." to "Картофель фри 200 г, соус на выбор",\n        "Spring rolls 6gab." to "Спринг-роллы, 6 шт., соус на выбор",\n        "Tīģergarneles tempurā 6.gab" to "Тигровые креветки в темпуре, 6 шт., соус на выбор",\n        "Jalapeno siera bumbiņas 6gab." to "Сырные шарики с халапеньо, 6 шт., соус на выбор"
     )
     return ru[dish.name] ?: dish.description
 }
 private val allergenInfo = mapOf(
-    "Agate" to "1, 4", "Sake maki" to "4", "Maguro maki" to "4",
-    "Unagi maki" to "4, 7, 10, 12, 13", "Ebi maki" to "1, 5",
-    "Sake yaki maki" to "4, 10, 12", "Surimi maki" to "2, 4, 10, 12, 13",
-    "Ebi tempura maki" to "2, 4, 10, 12", "Philadelphia" to "1, 4",
-    "Philadelphia white" to "1, 4, 13", "Philadelphia gold" to "1, 4",
-    "California" to "1, 2, 4, 5, 8, 10", "Crimson" to "2, 4, 8, 10, 13",
-    "Bronze" to "1, 4, 5", "Cream" to "1, 4, 5", "Coral" to "12, 13, 14",
-    "Platinum" to "1, 2, 4", "Brown" to "2, 4, 5, 7, 10, 12, 13",
-    "Green" to "1, 7, 10", "Rubby" to "2, 5, 10, 12",
-    "Salmon tataki" to "1, 2, 4, 7, 12, 14", "Tuna tataki" to "1, 2, 4, 5, 7, 10, 12, 14",
-    "Silver" to "1, 2, 4, 10, 12, 13", "Copper" to "2, 4, 7, 10, 12, 13",
-    "Orange" to "1, 4, 5, 10, 13", "Pink" to "1, 4, 5, 10, 12",
-    "Red" to "1, 2, 7, 10, 12, 13", "Purple" to "1, 4, 7, 12",
-    "Glossy" to "1, 2, 4, 7, 10, 12", "Flame" to "4, 5, 10, 12, 13",
-    "Emerald" to "1, 5", "Garnet" to "4, 10, 12", "Sapphire" to "4, 7, 10, 12",
-    "Crystal" to "1, 5, 7, 10"
+    "Sake maki" to "4", "Maguro maki" to "4", "Unagi maki" to "4,7,10,12,13", "Ebi maki" to "1,5",
+    "Sake yaki maki" to "4,10,12", "Surimi maki" to "2,4,10,12,13", "Ebi tempura maki" to "2,4,10,12",
+    "Philadelphia" to "1,4", "Philadelphia white" to "1,4,13", "Philadelphia gold" to "1,4",
+    "California" to "1,2,4,5,8,10", "Crimson" to "2,4,8,10,13", "Bronze" to "1,4,5", "Cream" to "1,4,5",
+    "Coral" to "12,13,14", "Platinum" to "1,2,4", "Pastel" to "1,2,10,12,13",
+    "Brown" to "2,4,5,7,10,12,13", "Green" to "1,7,10", "Rubby" to "2,5,10,12",
+    "Salmon tataki" to "1,2,4,7,12,14", "Tuna tataki" to "1,2,4,5,7,10,12,14",
+    "Silver" to "1,2,4,10,12,13", "Copper" to "2,4,7,10,12,13", "Orange" to "1,4,5,10,13",
+    "Pink" to "1,4,5,10,12", "Red" to "1,2,7,10,12,13", "Purple" to "1,4,7,12",
+    "Glossy" to "1,2,4,7,10,12", "Flame" to "4,5,10,12,13", "Emerald" to "1,5",
+    "Garnet" to "4,10,12", "Sapphire" to "4,7,10,12", "Agate" to "1,4", "Crystal" to "1,5,7,10",
+    "Iron" to "1,2,4,7,10,12", "Brass" to "1,2,4,7,10,12", "Stone" to "1,2,4,5,7,10,12",
+    "Marble" to "1,2,10,12", "Amber" to "1,2,7,12", "Cotton" to "1,2,4,5,7,10,12",
+    "Oxygen" to "1,2,4,7,10,12", "Opal" to "1,2,4,7,10,12", "Jasper" to "1,2,7,10,12",
+    "Crisp" to "1,2,4,7,10,12", "Heat" to "1,2,4,5,7,10,12", "Rich" to "1,2,5,7,10,12",
+    "Sunny" to "1,2,10,12", "Cozy" to "1,2,4,7,10,12", "Glow" to "1,2,7,12",
+    "Gold" to "1,2,4,5,7,10,12", "Lava" to "1,2,4,7,10,12",
+    "Poke ar lasi" to "4,6,7,10,12,13", "Poke ar tīģergarnelēm" to "4,5,6,7,10,12,13",
+    "Poke ar tīģergarnelēm tempūrā" to "4,6,7,10,12,13", "Poke ar vistas fileju sous-vide" to "4,6,7,10,12,13",
+    "Kartupeļi fri 200g." to "1,3,7,9", "Spring rolls 6gab." to "10,11,12,13,14",
+    "Tīģergarneles tempurā 6.gab" to "5,6,7,8,12", "Jalapeno siera bumbiņas 6gab." to "1,2,3,4,12",
+    "Vistas nageti 6 gab." to "1,2,3,4,5"
 )
 
 data class Dish(val name: String, val description: String, val price: Double, val category: String)
@@ -435,7 +441,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(Modifier.clickable { page = "home" }) { Box(Modifier.size(66.dp).clickable { page = "home" }, contentAlignment = Alignment.CenterStart) { BrandMark(Modifier.size(66.dp)) } }
+                    Box(Modifier.size(66.dp).clickable { page = "home" }, contentAlignment = Alignment.CenterStart) { BrandMark(Modifier.size(66.dp)) }
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (page != "home") TextButton(onClick = { page = "home" }) { Text("‹ " + if (isRu) "Назад" else "Atpakaļ", color = Gold) }
                         TextButton(onClick = { language = if (isRu) "LV" else "RU" }) {
