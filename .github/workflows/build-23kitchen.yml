@@ -1,4 +1,5 @@
 name: Build 23KITCHEN preview APK
+# Trigger a clean build for the 0.4.0 menu preview
 on:
   workflow_dispatch:
   push:
