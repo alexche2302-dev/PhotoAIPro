@@ -1,6 +1,13 @@
 package lv.twentythreekitchen.app
 
 import android.os.Bundle
+import android.content.Context
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.launch
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
@@ -120,6 +127,73 @@ private val dishPhotos = mapOf(
     "Fanta 0.33l" to "https://images.bolt.eu/store/2023/2023-08-21/8049876e-326d-4ca6-a6df-b380f2471671.png"
 )
 
+
+
+private data class WheelPrize(val key: String, val ru: String, val lv: String, val en: String, val roll: String = "")
+private val wheelPrizes = listOf(
+    WheelPrize("discount15", "Скидка 15% на заказ", "15% atlaide pasūtījumam", "15% off your order"),
+    WheelPrize("drink", "Бесплатный напиток", "Bezmaksas dzēriens", "Free drink"),
+    WheelPrize("philadelphia", "Philadelphia −15%", "Philadelphia −15%", "Philadelphia −15%", "Philadelphia"),
+    WheelPrize("california", "California −15%", "California −15%", "California −15%", "California"),
+    WheelPrize("iron", "Iron −15%", "Iron −15%", "Iron −15%", "Iron"),
+    WheelPrize("crisp", "Crisp −15%", "Crisp −15%", "Crisp −15%", "Crisp"),
+    WheelPrize("flame", "Flame −15%", "Flame −15%", "Flame −15%", "Flame")
+)
+private fun wheelPrizeTitle(key: String, language: String): String {
+    val p = wheelPrizes.firstOrNull { it.key == key } ?: return ""
+    return when (language) { "RU" -> p.ru; "EN" -> p.en; else -> p.lv }
+}
+@Composable
+private fun FortuneWheelScreen(language: String, lastSpinDate: String, lastPrize: String, onSpin: (WheelPrize) -> Unit) {
+    val isRu = language == "RU"; val isEn = language == "EN"
+    val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+    val alreadySpun = lastSpinDate == today
+    var rotation by remember { mutableFloatStateOf(0f) }
+    var spinning by remember { mutableStateOf(false) }
+    val animatedRotation by animateFloatAsState(rotation, tween(4200), label = "wheelRotation")
+    val scope = rememberCoroutineScope()
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(if (isRu) "КОЛЕСО УДАЧИ" else if (isEn) "LUCKY WHEEL" else "LAIMES RATS", color = Gold, fontSize = 24.sp, fontWeight = FontWeight.Black)
+        Text(if (isRu) "Один шанс каждый день" else if (isEn) "One chance every day" else "Viena iespēja katru dienu", color = Cream.copy(alpha = .65f), fontSize = 13.sp)
+        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+            Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(10.dp).rotate(animatedRotation)) {
+                val sweep = 360f / 7f
+                val colors = listOf(Color(0xFFD6B56D), Color(0xFF30291D), Color(0xFF9A7940), Color(0xFF211D17), Color(0xFFC6A45F), Color(0xFF393024), Color(0xFFB18D4D))
+                wheelPrizes.indices.forEach { i -> drawArc(colors[i], -90f + i * sweep, sweep, true) }
+                drawCircle(Cream, size.minDimension * .08f)
+                drawCircle(Black, size.minDimension * .06f)
+            }
+            Text("▼", color = Cream, fontSize = 28.sp, modifier = Modifier.align(Alignment.TopCenter))
+            Box(Modifier.size(62.dp).background(Black, RoundedCornerShape(50)), contentAlignment = Alignment.Center) { Text("23K", color = Gold, fontWeight = FontWeight.Black) }
+        }
+        Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(12.dp)) {
+            wheelPrizes.forEachIndexed { i, p ->
+                val label = when(language) { "RU" -> p.ru; "EN" -> p.en; else -> p.lv }
+                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                    Text("${i + 1}.", color = Gold, fontWeight = FontWeight.Bold, modifier = Modifier.width(25.dp))
+                    Text(label, color = Cream, fontSize = 12.sp)
+                }
+            }
+        }
+        if (alreadySpun) {
+            Text(if (isRu) "Сегодня ты уже крутил колесо!" else if (isEn) "You have already spun today!" else "Šodien rats jau ir griezts!", color = Gold, fontWeight = FontWeight.Bold)
+            Text((if (isRu) "Твой приз: " else if (isEn) "Your prize: " else "Tava balva: ") + wheelPrizeTitle(lastPrize, language), color = Cream)
+        } else {
+            Button(onClick = {
+                if (!spinning) {
+                    spinning = true
+                    val chosen = wheelPrizes.random()
+                    val i = wheelPrizes.indexOf(chosen)
+                    rotation += 360f * 6 + (360f - i * (360f / 7f) - 360f / 14f)
+                    scope.launch { kotlinx.coroutines.delay(4300); onSpin(chosen); spinning = false }
+                }
+            }, enabled = !spinning, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black), shape = RoundedCornerShape(14.dp)) {
+                Text(if (spinning) (if (isRu) "КРУТИТСЯ..." else if (isEn) "SPINNING..." else "GRIEŽAS...") else if (isRu) "КРУТИТЬ КОЛЕСО" else if (isEn) "SPIN THE WHEEL" else "GRIEZT RITENI", fontWeight = FontWeight.Black)
+            }
+        }
+        Text(if (isRu) "Приз сохранится в приложении. Использовать его можно при оформлении заказа." else if (isEn) "Your prize is saved in the app for redemption with an order." else "Balva tiks saglabāta lietotnē un izmantojama pasūtījumā.", color = Cream.copy(alpha = .45f), fontSize = 10.sp)
+    }
+}
 
 private fun dishDescription(dish: Dish, language: String): String {
     val ru = mapOf(
@@ -482,6 +556,10 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedDish by remember { mutableStateOf<Dish?>(null) }
     var favorites by remember { mutableStateOf(setOf<String>()) }
+    val context = LocalContext.current
+    val wheelPrefs = remember { context.getSharedPreferences("23kitchen_wheel", Context.MODE_PRIVATE) }
+    var wheelDate by remember { mutableStateOf(wheelPrefs.getString("last_spin_date", "") ?: "") }
+    var wheelPrize by remember { mutableStateOf(wheelPrefs.getString("last_prize", "") ?: "") }
 
     val categories = listOf("Visi", "Aukstie rolli", "Karstie rolli", "Tempura", "Suši komplekti", "Sushidogs", "Zupas", "Tartar", "Salāti", "Poke", "Uzkodas", "Dzērieni")
     val categoryLabels = when (language) {
@@ -522,6 +600,13 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                 }
 
                 when (page) {
+                    "wheel" -> {
+                        FortuneWheelScreen(language, wheelDate, wheelPrize) { prize ->
+                            val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(java.util.Date())
+                            wheelDate = today; wheelPrize = prize.key
+                            wheelPrefs.edit().putString("last_spin_date", today).putString("last_prize", prize.key).apply()
+                        }
+                    }
                     "home" -> {
                         LazyColumn(
                             Modifier.weight(1f),
@@ -616,6 +701,9 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                         }
                                     }
                                 }
+                            }
+                            item {
+                                Button(onClick = { page = "wheel" }, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(56.dp), colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black), shape = RoundedCornerShape(15.dp)) { Text(if (isRu) "🎡 КОЛЕСО УДАЧИ · 1 РАЗ В ДЕНЬ" else if (isEn) "🎡 LUCKY WHEEL · ONCE A DAY" else "🎡 LAIMES RATS · REIZI DIENĀ", fontWeight = FontWeight.Black) }
                             }
                             item {
                                 Row(
