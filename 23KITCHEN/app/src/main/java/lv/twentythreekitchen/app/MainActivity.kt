@@ -316,6 +316,8 @@ private fun MenuScreen() {
     var cart by remember { mutableStateOf(mapOf<String, Int>()) }
     var page by remember { mutableStateOf("home") }
     var searchQuery by remember { mutableStateOf("") }
+    var selectedDish by remember { mutableStateOf<Dish?>(null) }
+    var favorites by remember { mutableStateOf(setOf<String>()) }
 
     val categories = listOf("Visi", "Aukstie rolli", "Karstie rolli", "Tempura", "Suši komplekti", "Sushidogs", "Zupas", "Tartar", "Salāti", "Poke", "Uzkodas", "Dzērieni")
     val categoryLabels = if (language == "RU") mapOf(
@@ -527,7 +529,7 @@ private fun MenuScreen() {
                             ) {
                                 items(menu.filter { (selectedCategory == "Visi" || it.category == selectedCategory) && (searchQuery.isBlank() || it.name.contains(searchQuery, true) || it.description.contains(searchQuery, true)) }) { dish ->
                                     Row(
-                                        Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(14.dp),
+                                        Modifier.fillMaxWidth().clickable { selectedDish = dish }.background(Panel, RoundedCornerShape(16.dp)).padding(14.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
                                         Box(
@@ -544,6 +546,7 @@ private fun MenuScreen() {
                                         Column(Modifier.weight(1f)) {
                                             Text(dish.name, color = Cream, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                             Text(dish.description, color = Cream.copy(alpha = .65f), fontSize = 11.sp, lineHeight = 15.sp)
+                                            Text(if (isRu) "Подробнее · ☆" else "Vairāk · ☆", color = Gold.copy(alpha = .8f), fontSize = 10.sp)
                                             Spacer(Modifier.height(6.dp))
                                             Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold)
                                         }
@@ -556,9 +559,12 @@ private fun MenuScreen() {
                             }
                         }
                     }
-                    else -> {
+                    "cart" -> {
                         Column(Modifier.weight(1f).fillMaxWidth().padding(18.dp)) {
-                            Text(if (isRu) "Корзина" else "Grozs", color = Cream, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (isRu) "Корзина" else "Grozs", color = Cream, fontSize = 23.sp, fontWeight = FontWeight.Bold)
+                                if (count > 0) TextButton(onClick = { cart = emptyMap() }) { Text(if (isRu) "Очистить" else "Notīrīt", color = Gold) }
+                            }
                             val chosen = menu.filter { (cart[it.name] ?: 0) > 0 }
                             if (chosen.isEmpty()) {
                                 Text(if (isRu) "Корзина пока пуста" else "Grozs pagaidām ir tukšs",
@@ -594,10 +600,32 @@ private fun MenuScreen() {
                                 color = Cream.copy(alpha = .55f), fontSize = 12.sp)
                         }
                     }
+                    "profile" -> {
+                        Column(Modifier.weight(1f).fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            Text(if (isRu) "Профиль" else "Profils", color = Cream, fontSize = 25.sp, fontWeight = FontWeight.Bold)
+                            Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp)).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                                BrandMark(Modifier.size(76.dp))
+                                Spacer(Modifier.width(14.dp))
+                                Column {
+                                    Text("23KITCHEN", color = Gold, fontWeight = FontWeight.Black, fontSize = 18.sp)
+                                    Text(if (isRu) "Гостевой режим" else "Viesa režīms", color = Cream.copy(alpha = .65f), fontSize = 13.sp)
+                                }
+                            }
+                            Text(if (isRu) "Избранное · ${favorites.size}" else "Favorīti · ${favorites.size}", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            if (favorites.isEmpty()) Text(if (isRu) "Сохраняйте любимые блюда, нажав ☆ в карточке блюда." else "Saglabājiet iecienītos ēdienus, nospiežot ☆ pie ēdiena.", color = Cream.copy(alpha = .6f))
+                            else favorites.forEach { name -> TextButton(onClick = { selectedDish = menu.firstOrNull { it.name == name } }) { Text("★  $name", color = Gold) } }
+                            HorizontalDivider(color = Gold.copy(alpha = .25f))
+                            Text(if (isRu) "Информация" else "Informācija", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(if (isRu) "23KITCHEN · Рига" else "23KITCHEN · Rīga", color = Cream.copy(alpha = .75f))
+                            Text(if (isRu) "Полное меню и актуальная информация — на официальном сайте." else "Pilna ēdienkarte un aktuālā informācija — oficiālajā vietnē.", color = Cream.copy(alpha = .6f), fontSize = 13.sp)
+                            OutlinedButton(onClick = { page = "menu" }, border = androidx.compose.foundation.BorderStroke(1.dp, Gold), colors = ButtonDefaults.outlinedButtonColors(contentColor = Gold)) { Text(if (isRu) "Открыть меню" else "Atvērt ēdienkarti") }
+                            Text(if (isRu) "Версия 0.3 · Предварительный просмотр" else "Versija 0.3 · Priekšskatījums", color = Cream.copy(alpha = .35f), fontSize = 11.sp)
+                        }
+                    }
                 }
 
                 Row(
-                    Modifier.fillMaxWidth().background(Black).padding(horizontal = 10.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().background(Black).padding(horizontal = 6.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -610,7 +638,36 @@ private fun MenuScreen() {
                     TextButton(onClick = { page = "cart" }) {
                         Text(if (isRu) "КОРЗИНА ($count)" else "GROZS ($count)", color = if (page == "cart") Gold else Cream.copy(alpha = .55f), fontWeight = FontWeight.Bold)
                     }
+                    TextButton(onClick = { page = "profile" }) {
+                        Text(if (isRu) "ПРОФИЛЬ" else "PROFILS", color = if (page == "profile") Gold else Cream.copy(alpha = .55f), fontWeight = FontWeight.Bold)
+                    }
                 }
+            }
+            if (selectedDish != null) {
+                val dish = selectedDish!!
+                AlertDialog(
+                    onDismissRequest = { selectedDish = null },
+                    containerColor = Panel,
+                    titleContentColor = Cream,
+                    textContentColor = Cream,
+                    title = { Text(dish.name, fontWeight = FontWeight.Bold) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            AsyncImage(model = dishPhotos[dish.name], contentDescription = dish.name, modifier = Modifier.fillMaxWidth().height(190.dp), contentScale = ContentScale.Crop)
+                            Text(dish.description, color = Cream.copy(alpha = .75f))
+                            Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                            TextButton(onClick = { favorites = if (dish.name in favorites) favorites - dish.name else favorites + dish.name }) {
+                                Text(if (dish.name in favorites) (if (isRu) "★ Убрать из избранного" else "★ Noņemt no favorītiem") else (if (isRu) "☆ В избранное" else "☆ Pievienot favorītiem"), color = Gold)
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        Button(onClick = { cart = cart.toMutableMap().also { it[dish.name] = (it[dish.name] ?: 0) + 1 }; selectedDish = null }, colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black)) {
+                            Text(if (isRu) "Добавить в корзину" else "Pievienot grozam")
+                        }
+                    },
+                    dismissButton = { TextButton(onClick = { selectedDish = null }) { Text(if (isRu) "Закрыть" else "Aizvērt", color = Gold) } }
+                )
             }
         }
     }
