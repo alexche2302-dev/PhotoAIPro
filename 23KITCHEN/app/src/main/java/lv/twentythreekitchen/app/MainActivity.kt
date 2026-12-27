@@ -311,10 +311,11 @@ private fun DemoLoginScreen(onContinue: () -> Unit) {
 
 @Composable
 private fun MenuScreen() {
-    var language by remember { mutableStateOf("LV") }
+    var language by remember { mutableStateOf("RU") }
     var selectedCategory by remember { mutableStateOf("Visi") }
     var cart by remember { mutableStateOf(mapOf<String, Int>()) }
     var page by remember { mutableStateOf("home") }
+    var searchQuery by remember { mutableStateOf("") }
 
     val categories = listOf("Visi", "Aukstie rolli", "Karstie rolli", "Tempura", "Suši komplekti", "Sushidogs", "Zupas", "Tartar", "Salāti", "Poke", "Uzkodas", "Dzērieni")
     val categoryLabels = if (language == "RU") mapOf(
@@ -378,7 +379,7 @@ private fun MenuScreen() {
                                             color = Cream, fontSize = 27.sp, lineHeight = 31.sp, fontWeight = FontWeight.Black)
                                         Spacer(Modifier.height(14.dp))
                                         Button(
-                                            onClick = { page = "menu"; selectedCategory = "Visi" },
+                                            onClick = { page = "menu"; selectedCategory = "Visi"; searchQuery = "" },
                                             colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black),
                                             shape = RoundedCornerShape(12.dp)
                                         ) {
@@ -489,6 +490,21 @@ private fun MenuScreen() {
                         Column {
                             Text(if (isRu) "Меню" else "Ēdienkarte", color = Cream, fontSize = 23.sp,
                                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 18.dp, vertical = 8.dp))
+                            OutlinedTextField(
+                                value = searchQuery,
+                                onValueChange = { searchQuery = it },
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+                                placeholder = { Text(if (isRu) "Найти блюдо..." else "Meklēt ēdienu...") },
+                                singleLine = true,
+                                shape = RoundedCornerShape(13.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = Gold,
+                                    unfocusedBorderColor = Gold.copy(alpha = .3f),
+                                    focusedTextColor = Cream,
+                                    unfocusedTextColor = Cream,
+                                    cursorColor = Gold
+                                )
+                            )
                             LazyRow(
                                 contentPadding = PaddingValues(horizontal = 14.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -509,7 +525,7 @@ private fun MenuScreen() {
                                 contentPadding = PaddingValues(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                items(menu.filter { selectedCategory == "Visi" || it.category == selectedCategory }) { dish ->
+                                items(menu.filter { (selectedCategory == "Visi" || it.category == selectedCategory) && (searchQuery.isBlank() || it.name.contains(searchQuery, true) || it.description.contains(searchQuery, true)) }) { dish ->
                                     Row(
                                         Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(14.dp),
                                         verticalAlignment = Alignment.CenterVertically
