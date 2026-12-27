@@ -182,13 +182,13 @@ private fun FortuneWheelScreen(language: String, lastSpinDate: String, lastPrize
         "drink" -> dishPhotos["Coca-Cola 0.33l"]
         else -> dishPhotos["Philadelphia"]
     }
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 6.dp),
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(if (isRu) "КОЛЕСО УДАЧИ" else if (isEn) "LUCKY WHEEL" else "LAIMES RATS",
             color = Gold, fontSize = 24.sp, fontWeight = FontWeight.Black)
         Text(if (isRu) "Праздничный шанс каждый день ✨" else if (isEn) "A little celebration every day ✨" else "Svētku iespēja katru dienu ✨",
             color = Cream.copy(alpha = .72f), fontSize = 13.sp)
-        Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f), contentAlignment = Alignment.Center) {
             Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(5.dp)) {
                 val cx = size.width / 2f; val cy = size.height / 2f
                 val radius = size.minDimension * .47f
@@ -656,7 +656,7 @@ private fun AdminCatalogScreen(
                 }
             }
         } else {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 AsyncImage(model = photo, contentDescription = null, modifier = Modifier.fillMaxWidth().height(150.dp), contentScale = ContentScale.Crop)
                 OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Название") }, singleLine = true, colors = fieldColors)
                 OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(), label = { Text("Описание") }, minLines = 2, colors = fieldColors)
@@ -839,17 +839,17 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                     items(quick) { category ->
                                         val label = categoryLabels[category] ?: category
                                         val categoryIcon = when (category) {
-                                            "Aukstie rolli" -> Icons.Filled.RestaurantMenu
-                                            "Karstie rolli" -> Icons.Filled.RamenDining
-                                            "Tempura" -> Icons.Filled.Fastfood
-                                            "Suši komplekti" -> Icons.Filled.SetMeal
-                                            "Sushidogs" -> Icons.Filled.LunchDining
-                                            "Zupas" -> Icons.Filled.SoupKitchen
-                                            "Tartar" -> Icons.Filled.Restaurant
-                                            "Salāti" -> Icons.Filled.Restaurant
-                                            "Poke" -> Icons.Filled.RamenDining
-                                            "Uzkodas" -> Icons.Filled.Fastfood
-                                            else -> Icons.Filled.LocalDrink
+                                            "Aukstie rolli" -> "🍣"
+                                            "Karstie rolli" -> "🔥"
+                                            "Tempura" -> "🍤"
+                                            "Suši komplekti" -> "🍱"
+                                            "Sushidogs" -> "🍙"
+                                            "Zupas" -> "🥣"
+                                            "Tartar" -> "🐟"
+                                            "Salāti" -> "🥗"
+                                            "Poke" -> "🍚"
+                                            "Uzkodas" -> "🥢"
+                                            else -> "🥤"
                                         }
                                         Box(
                                             Modifier.width(154.dp).height(104.dp)
@@ -861,7 +861,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                         ) {
                                             Box(Modifier.fillMaxSize().background(Panel))
                                             Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.Center) {
-                                                Icon(categoryIcon, contentDescription = label, tint = Gold, modifier = Modifier.size(42.dp))
+                                                Text(categoryIcon, fontSize = 34.sp)
                                             }
                                             Box(
                                                 Modifier.fillMaxSize()
@@ -1038,7 +1038,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                         }
                     }
                     "profile" -> {
-                        Column(Modifier.weight(1f).fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             Text(if (isRu) "Личный кабинет" else if (isEn) "My account" else "Mans profils", color = Cream, fontSize = 25.sp, fontWeight = FontWeight.Bold)
                             Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp)).padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
                                 BrandMark(Modifier.size(76.dp))
