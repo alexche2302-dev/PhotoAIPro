@@ -691,7 +691,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
     val context = LocalContext.current
     val catalogPrefs = remember { context.getSharedPreferences("23kitchen_catalog", Context.MODE_PRIVATE) }
     var menuItems by remember {
-        mutableStateOf(menuItems.mapIndexed { index, base ->
+        mutableStateOf(menu.mapIndexed { index, base ->
             val raw = catalogPrefs.getString("product_$index", null)
             if (raw.isNullOrBlank()) base else runCatching {
                 val j = org.json.JSONObject(raw)
@@ -703,7 +703,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
         })
     }
     var photoOverrides by remember {
-        mutableStateOf(menuItems.mapIndexedNotNull { index, base ->
+        mutableStateOf(menu.mapIndexedNotNull { index, base ->
             val raw = catalogPrefs.getString("product_$index", null)
             val photo = if (raw.isNullOrBlank()) dishPhotos[base.name] else runCatching {
                 org.json.JSONObject(raw).optString("photo", dishPhotos[base.name] ?: "")
@@ -718,7 +718,6 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
     var searchQuery by remember { mutableStateOf("") }
     var selectedDish by remember { mutableStateOf<Dish?>(null) }
     var favorites by remember { mutableStateOf(setOf<String>()) }
-    val context = LocalContext.current
     val wheelPrefs = remember { context.getSharedPreferences("23kitchen_wheel", Context.MODE_PRIVATE) }
     var wheelDate by remember { mutableStateOf(wheelPrefs.getString("last_spin_date", "") ?: "") }
     var wheelPrize by remember { mutableStateOf(wheelPrefs.getString("last_prize", "") ?: "") }
