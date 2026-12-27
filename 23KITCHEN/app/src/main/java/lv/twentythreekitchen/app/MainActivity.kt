@@ -336,7 +336,7 @@ private fun DemoLoginScreen(onContinue: (String, String) -> Unit) {
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black)
         ) { Text("ПРОДОЛЖИТЬ", fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
-        TextButton(onClick = onContinue, modifier = Modifier.padding(top = 8.dp)) {
+        TextButton(onClick = { onContinue(name.ifBlank { "Александр" }, phone.ifBlank { "+371 26 232 316" }) }, modifier = Modifier.padding(top = 8.dp)) {
             Text("Продолжить как гость", color = Gold)
         }
         Text("Демо-режим · SMS-проверка отключена", color = Cream.copy(alpha = .38f), fontSize = 11.sp, modifier = Modifier.padding(top = 24.dp))
