@@ -2,6 +2,9 @@ package lv.twentythreekitchen.app
 
 import android.os.Bundle
 import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -620,6 +623,13 @@ private fun AdminCatalogScreen(
     var price by remember(selectedIndex, selected?.price) { mutableStateOf(selected?.price?.toString() ?: "") }
     var category by remember(selectedIndex, selected?.category) { mutableStateOf(selected?.category ?: "") }
     var photo by remember(selectedIndex, selected?.name) { mutableStateOf(selected?.let { photoOverrides[it.name] ?: dishPhotos[it.name] ?: "" } ?: "") }
+    val context = LocalContext.current
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching { context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            photo = uri.toString()
+        }
+    }
     val fieldColors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Gold, unfocusedBorderColor = Gold.copy(alpha = .35f),
         focusedTextColor = Cream, unfocusedTextColor = Cream, focusedLabelColor = Gold,
         unfocusedLabelColor = Cream.copy(alpha = .6f), cursorColor = Gold)
@@ -653,7 +663,11 @@ private fun AdminCatalogScreen(
                 OutlinedTextField(price, { price = it }, Modifier.fillMaxWidth(), label = { Text("Цена, €") }, singleLine = true, colors = fieldColors)
                 OutlinedTextField(category, { category = it }, Modifier.fillMaxWidth(), label = { Text("Категория") }, singleLine = true, colors = fieldColors)
                 OutlinedTextField(photo, { photo = it }, Modifier.fillMaxWidth(), label = { Text("Ссылка на фотографию (URL)") }, minLines = 2, colors = fieldColors)
-                Text("Вставь прямую ссылку на изображение. Загрузка фото из галереи будет следующим этапом.",
+                OutlinedButton(onClick = { imagePicker.launch(arrayOf("image/*")) }, modifier = Modifier.fillMaxWidth(),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Gold), colors = ButtonDefaults.outlinedButtonColors(contentColor = Gold)) {
+                    Text("ВЫБРАТЬ ФОТО ИЗ ГАЛЕРЕИ")
+                }
+                Text("Можно вставить URL или выбрать изображение из галереи телефона. Выбранное фото сохранится локально.",
                     color = Cream.copy(alpha = .45f), fontSize = 10.sp)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
