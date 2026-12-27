@@ -335,7 +335,7 @@ private fun MenuScreen() {
         onBackground = Cream, onSurface = Cream
     )) {
         Surface(Modifier.fillMaxSize(), color = Black) {
-            Column {
+            Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.systemBars)) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -464,7 +464,7 @@ private fun MenuScreen() {
                             }
                             items(menu.filter { it.name in listOf("Philadelphia", "Passion 32 gab.", "Cream") }) { dish ->
                                 Row(
-                                    Modifier.fillMaxWidth().padding(horizontal = 16.dp)
+                                    Modifier.fillMaxWidth().clickable { selectedDish = dish }.padding(horizontal = 16.dp)
                                         .background(Panel, RoundedCornerShape(17.dp)).padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
