@@ -605,7 +605,95 @@ private fun DemoLoginScreen(onContinue: (String, String) -> Unit) {
 }
 
 @Composable
+private fun AdminCatalogScreen(
+    menuItems: List<Dish>,
+    photoOverrides: Map<String, String>,
+    onSave: (Int, Dish, String) -> Unit
+) {
+    var selectedIndex by remember { mutableIntStateOf(-1) }
+    val selected = menuItems.getOrNull(selectedIndex)
+    var name by remember(selectedIndex, selected?.name) { mutableStateOf(selected?.name ?: "") }
+    var description by remember(selectedIndex, selected?.description) { mutableStateOf(selected?.description ?: "") }
+    var price by remember(selectedIndex, selected?.price) { mutableStateOf(selected?.price?.toString() ?: "") }
+    var category by remember(selectedIndex, selected?.category) { mutableStateOf(selected?.category ?: "") }
+    var photo by remember(selectedIndex, selected?.name) { mutableStateOf(selected?.let { photoOverrides[it.name] ?: dishPhotos[it.name] ?: "" } ?: "") }
+    val fieldColors = OutlinedTextFieldDefaults.colors(focusedBorderColor = Gold, unfocusedBorderColor = Gold.copy(alpha = .35f),
+        focusedTextColor = Cream, unfocusedTextColor = Cream, focusedLabelColor = Gold,
+        unfocusedLabelColor = Cream.copy(alpha = .6f), cursorColor = Gold)
+    Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Text(if (selected == null) "23KITCHEN · УПРАВЛЕНИЕ КОНТЕНТОМ" else "23KITCHEN · РЕДАКТОР ПРОДУКТА",
+            color = Gold, fontSize = 19.sp, fontWeight = FontWeight.Black)
+        Text("Изменения сохраняются на этом устройстве. Локальная админ-панель предпросмотра.",
+            color = Cream.copy(alpha = .55f), fontSize = 11.sp, modifier = Modifier.padding(top = 5.dp, bottom = 12.dp))
+        if (selected == null) {
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                items(menuItems.size) { index ->
+                    val dish = menuItems[index]
+                    Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).clickable { selectedIndex = index }.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically) {
+                        AsyncImage(model = photoOverrides[dish.name] ?: dishPhotos[dish.name], contentDescription = null,
+                            modifier = Modifier.size(58.dp), contentScale = ContentScale.Crop)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(dish.name, color = Cream, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text(dish.category + " · " + "%.2f €".format(dish.price), color = Gold, fontSize = 11.sp)
+                        }
+                        Icon(Icons.Filled.Edit, contentDescription = "Edit", tint = Gold)
+                    }
+                }
+            }
+        } else {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+                AsyncImage(model = photo, contentDescription = null, modifier = Modifier.fillMaxWidth().height(150.dp), contentScale = ContentScale.Crop)
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text("Название") }, singleLine = true, colors = fieldColors)
+                OutlinedTextField(description, { description = it }, Modifier.fillMaxWidth(), label = { Text("Описание") }, minLines = 2, colors = fieldColors)
+                OutlinedTextField(price, { price = it }, Modifier.fillMaxWidth(), label = { Text("Цена, €") }, singleLine = true, colors = fieldColors)
+                OutlinedTextField(category, { category = it }, Modifier.fillMaxWidth(), label = { Text("Категория") }, singleLine = true, colors = fieldColors)
+                OutlinedTextField(photo, { photo = it }, Modifier.fillMaxWidth(), label = { Text("Ссылка на фотографию (URL)") }, minLines = 2, colors = fieldColors)
+                Text("Вставь прямую ссылку на изображение. Загрузка фото из галереи будет следующим этапом.",
+                    color = Cream.copy(alpha = .45f), fontSize = 10.sp)
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(onClick = { selectedIndex = -1 }, modifier = Modifier.weight(1f),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, Gold), colors = ButtonDefaults.outlinedButtonColors(contentColor = Gold)) { Text("Назад") }
+                Button(onClick = {
+                    val parsedPrice = price.replace(",", ".").toDoubleOrNull() ?: selected.price
+                    onSave(selectedIndex, selected.copy(name = name.ifBlank { selected.name }, description = description,
+                        price = parsedPrice, category = category.ifBlank { selected.category }), photo)
+                    selectedIndex = -1
+                }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black)) {
+                    Text("СОХРАНИТЬ", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun MenuScreen(customerName: String, customerPhone: String) {
+    val context = LocalContext.current
+    val catalogPrefs = remember { context.getSharedPreferences("23kitchen_catalog", Context.MODE_PRIVATE) }
+    var menuItems by remember {
+        mutableStateOf(menuItems.mapIndexed { index, base ->
+            val raw = catalogPrefs.getString("product_$index", null)
+            if (raw.isNullOrBlank()) base else runCatching {
+                val j = org.json.JSONObject(raw)
+                base.copy(name = j.optString("name", base.name),
+                    description = j.optString("description", base.description),
+                    price = j.optDouble("price", base.price),
+                    category = j.optString("category", base.category))
+            }.getOrDefault(base)
+        })
+    }
+    var photoOverrides by remember {
+        mutableStateOf(menuItems.mapIndexedNotNull { index, base ->
+            val raw = catalogPrefs.getString("product_$index", null)
+            val photo = if (raw.isNullOrBlank()) dishPhotos[base.name] else runCatching {
+                org.json.JSONObject(raw).optString("photo", dishPhotos[base.name] ?: "")
+            }.getOrDefault(dishPhotos[base.name] ?: "")
+            if (photo.isNullOrBlank()) null else (menuItems.getOrNull(index)?.name ?: base.name) to photo
+        }.toMap())
+    }
     var language by remember { mutableStateOf("RU") }
     var selectedCategory by remember { mutableStateOf("Visi") }
     var cart by remember { mutableStateOf(mapOf<String, Int>()) }
@@ -624,7 +712,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
         "EN" -> mapOf("Visi" to "All", "Aukstie rolli" to "Cold rolls", "Karstie rolli" to "Hot rolls", "Tempura" to "Tempura", "Suši komplekti" to "Sushi sets", "Sushidogs" to "Sushi dogs", "Zupas" to "Soups", "Tartar" to "Tartare", "Salāti" to "Salads", "Poke" to "Poke bowls", "Uzkodas" to "Snacks", "Dzērieni" to "Drinks")
         else -> categories.associateWith { it }
     }
-    val total = menu.sumOf { it.price * (cart[it.name] ?: 0) }
+    val total = menuItems.sumOf { it.price * (cart[it.name] ?: 0) }
     val count = cart.values.sum()
     val isRu = language == "RU"
     val isEn = language == "EN"
@@ -663,6 +751,21 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                             wheelDate = today; wheelPrize = prize.key
                             wheelPrefs.edit().putString("last_spin_date", today).putString("last_prize", prize.key).apply()
                         }
+                    }
+                    "admin" -> {
+                        AdminCatalogScreen(menuItems = menuItems, photoOverrides = photoOverrides,
+                            onSave = { index, updated, photo ->
+                                val next = menuItems.toMutableList()
+                                val oldName = next[index].name
+                                next[index] = updated
+                                menuItems = next
+                                photoOverrides = photoOverrides.toMutableMap().also { it.remove(oldName); it[updated.name] = photo }
+                                val json = org.json.JSONObject().put("name", updated.name)
+                                    .put("description", updated.description).put("price", updated.price)
+                                    .put("category", updated.category).put("photo", photo)
+                                catalogPrefs.edit().putString("product_$index", json.toString()).apply()
+                            }
+                        )
                     }
                     "home" -> {
                         LazyColumn(
@@ -780,14 +883,14 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                     }
                                 }
                             }
-                            items(menu.filter { it.name in listOf("Philadelphia", "Passion 32 gab.", "Cream") }) { dish ->
+                            items(menuItems.filter { it.name in listOf("Philadelphia", "Passion 32 gab.", "Cream") }) { dish ->
                                 Row(
                                     Modifier.fillMaxWidth().clickable { selectedDish = dish }.padding(horizontal = 16.dp)
                                         .background(Panel, RoundedCornerShape(17.dp)).padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     AsyncImage(
-                                        model = dishPhotos[dish.name], contentDescription = dish.name,
+                                        model = photoOverrides[dish.name] ?: dishPhotos[dish.name], contentDescription = dish.name,
                                         modifier = Modifier.size(100.dp).background(Color(0xFF29251D), RoundedCornerShape(12.dp)),
                                         contentScale = ContentScale.Crop
                                     )
@@ -845,7 +948,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                 contentPadding = PaddingValues(16.dp),
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                items(menu.filter { (selectedCategory == "Visi" || it.category == selectedCategory) && (searchQuery.isBlank() || it.name.contains(searchQuery, true) || it.description.contains(searchQuery, true)) }) { dish ->
+                                items(menuItems.filter { (selectedCategory == "Visi" || it.category == selectedCategory) && (searchQuery.isBlank() || it.name.contains(searchQuery, true) || it.description.contains(searchQuery, true)) }) { dish ->
                                     Row(
                                         Modifier.fillMaxWidth().clickable { selectedDish = dish }.background(Panel, RoundedCornerShape(16.dp)).padding(14.dp),
                                         verticalAlignment = Alignment.CenterVertically
@@ -854,7 +957,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                             Modifier.size(112.dp, 104.dp).background(Color(0xFF29251D), RoundedCornerShape(12.dp)),
                                             contentAlignment = Alignment.Center
                                         ) {
-                                            val photo = dishPhotos[dish.name]
+                                            val photo = photoOverrides[dish.name] ?: dishPhotos[dish.name]
                                             if (photo != null) AsyncImage(
                                                 model = photo, contentDescription = dish.name,
                                                 modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop
@@ -883,7 +986,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                 Text(if (isRu) "Корзина" else if (isEn) "Basket" else "Grozs", color = Cream, fontSize = 23.sp, fontWeight = FontWeight.Bold)
                                 if (count > 0) TextButton(onClick = { cart = emptyMap() }) { Text(if (isRu) "Очистить" else if (isEn) "Clear" else "Notīrīt", color = Gold) }
                             }
-                            val chosen = menu.filter { (cart[it.name] ?: 0) > 0 }
+                            val chosen = menuItems.filter { (cart[it.name] ?: 0) > 0 }
                             if (chosen.isEmpty()) {
                                 Text(if (isRu) "Корзина пока пуста" else if (isEn) "Your basket is empty" else "Grozs pagaidām ir tukšs",
                                     color = Cream.copy(alpha = .6f), modifier = Modifier.padding(top = 30.dp))
@@ -931,6 +1034,32 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                     Text(if (isRu) "Демо-профиль · вход без регистрации" else if (isEn) "Demo account · no registration" else "Demo profils · bez reģistrācijas", color = Gold.copy(alpha = .8f), fontSize = 10.sp)
                                 }
                             }
+                            wheelPrizes.firstOrNull { it.key == wheelPrize }?.let { prize ->
+                                Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(18.dp)).padding(14.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Text(if (isRu) "ТВОЙ ПРИЗ В КОЛЕСЕ УДАЧИ" else if (isEn) "YOUR LUCKY WHEEL PRIZE" else "TAVA LAIMES RATA BALVA",
+                                        color = Gold, fontWeight = FontWeight.Black, fontSize = 13.sp)
+                                    val prizeImage = when (prize.key) {
+                                        "philadelphia" -> photoOverrides["Philadelphia"] ?: dishPhotos["Philadelphia"]
+                                        "california" -> photoOverrides["California"] ?: dishPhotos["California"]
+                                        "iron" -> photoOverrides["Iron"] ?: dishPhotos["Iron"]
+                                        "crisp" -> photoOverrides["Crisp"] ?: dishPhotos["Crisp"]
+                                        "flame" -> photoOverrides["Flame"] ?: dishPhotos["Flame"]
+                                        "drink" -> dishPhotos["Coca-Cola 0.33l"]
+                                        else -> photoOverrides["Philadelphia"] ?: dishPhotos["Philadelphia"]
+                                    }
+                                    AsyncImage(model = prizeImage, contentDescription = prize.ru, modifier = Modifier.fillMaxWidth().height(116.dp), contentScale = ContentScale.Crop)
+                                    Text(wheelPrizeTitle(wheelPrize, language), color = Cream, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+                                    Text(if (prize.key == "drink") "🎁 FREE" else "−15%", color = Gold, fontSize = 25.sp, fontWeight = FontWeight.Black)
+                                }
+                            }
+                            OutlinedButton(onClick = { page = "admin" }, modifier = Modifier.fillMaxWidth(),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, Gold),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Gold)) {
+                                Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(if (isRu) "УПРАВЛЕНИЕ МЕНЮ И КОНТЕНТОМ" else if (isEn) "MANAGE MENU & CONTENT" else "PĀRVALDĪT ĒDIENKARTI UN SATURU")
+                            }
                             Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Column {
                                     Text(if (isRu) "Программа лояльности" else if (isEn) "Loyalty programme" else "Lojalitātes programma", color = Gold, fontWeight = FontWeight.Bold)
@@ -950,7 +1079,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                             }
                             Text(if (isRu) "Избранное · ${favorites.size}" else if (isEn) "Favourites · ${favorites.size}" else "Favorīti · ${favorites.size}", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             if (favorites.isEmpty()) Text(if (isRu) "Сохраняйте любимые блюда, нажав ☆ в карточке блюда." else if (isEn) "Save your favourite dishes by tapping ☆ on a dish card." else "Saglabājiet iecienītos ēdienus, nospiežot ☆ pie ēdiena.", color = Cream.copy(alpha = .6f))
-                            else favorites.forEach { name -> TextButton(onClick = { selectedDish = menu.firstOrNull { it.name == name } }) { Text("★  $name", color = Gold) } }
+                            else favorites.forEach { name -> TextButton(onClick = { selectedDish = menuItems.firstOrNull { it.name == name } }) { Text("★  $name", color = Gold) } }
                             HorizontalDivider(color = Gold.copy(alpha = .25f))
                             Text(if (isRu) "Мои заказы" else if (isEn) "My orders" else "Mani pasūtījumi", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
                             Text(if (isRu) "История заказов появится после подключения сайта. Пока это демонстрационный экран." else if (isEn) "Your order history will appear after the website is connected. This is a preview." else "Pasūtījumu vēsture būs pieejama pēc vietnes pieslēgšanas. Pagaidām šis ir demonstrācijas ekrāns.", color = Cream.copy(alpha = .6f), fontSize = 12.sp)
@@ -998,7 +1127,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                     title = { Text(dish.name, fontWeight = FontWeight.Bold) },
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            AsyncImage(model = dishPhotos[dish.name], contentDescription = dish.name, modifier = Modifier.fillMaxWidth().height(190.dp), contentScale = ContentScale.Crop)
+                            AsyncImage(model = photoOverrides[dish.name] ?: dishPhotos[dish.name], contentDescription = dish.name, modifier = Modifier.fillMaxWidth().height(190.dp), contentScale = ContentScale.Crop)
                             Text(dishDescription(dish, language), color = Cream.copy(alpha = .75f))
                             Text(if (isRu) "Аллергены (предварительно):" else if (isEn) "Allergens (preliminary):" else "Alergēni (provizoriski):", color = Gold, fontWeight = FontWeight.Bold)
                             Text(allergensFor(dish), color = Cream.copy(alpha = .7f), fontSize = 12.sp)
