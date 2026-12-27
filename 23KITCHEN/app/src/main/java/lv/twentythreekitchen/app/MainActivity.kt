@@ -109,12 +109,9 @@ private val dishPhotos = mapOf(
     "Poke ar lasi" to "https://images.bolt.eu/store/2023/2023-08-21/6e99c6f3-f438-4057-be68-f32b21b99724.png",
     "Poke ar tīģergarnelēm" to "https://images.bolt.eu/store/2023/2023-08-21/7e0514a1-9626-4de5-aef6-22f1095bfaa7.png",
     "Poke ar tīģergarnelēm tempūrā" to "https://images.bolt.eu/store/2023/2023-08-21/7e0514a1-9626-4de5-aef6-22f1095bfaa7.png",
-    "Poke ar vistas fileju sous-vide" to "https://images.bolt.eu/store/2023/2023-08-21/5212becc-473c-4176-838f-86b3b07291cb.png",
+    "Kartupeļi fri 200g." to "https://images.bolt.eu/store/2023/2023-08-21/076bc5d7-fdfa-4e5a-895d-01d84cea491c.png",
+    "Tīģergarneles tempurā 6.gab" to "https://images.bolt.eu/store/2023/2023-08-21/7e0514a1-9626-4de5-aef6-22f1095bfaa7.png",
     "Vistas nageti 6 gab." to "https://images.bolt.eu/store/2023/2023-08-21/076bc5d7-fdfa-4e5a-895d-01d84cea491c.png",
-    // Salads use the restaurant's own bowl photography; drinks use actual product photos
-    "Salāti ar vistu" to "https://images.bolt.eu/store/2023/2023-08-21/5212becc-473c-4176-838f-86b3b07291cb.png",
-    "Salāti ar garnelēm" to "https://images.bolt.eu/store/2023/2023-08-21/7e0514a1-9626-4de5-aef6-22f1095bfaa7.png",
-    "Salāti ar tīģergarnelēm" to "https://images.bolt.eu/store/2023/2023-08-21/7e0514a1-9626-4de5-aef6-22f1095bfaa7.png",
     "Negāzēts ūdens Zaķumuiža 0.7l" to "https://images.bolt.eu/store/2023/2023-08-21/89e32429-ecab-40cd-9c7a-f24f42793ab0.png",
     "Gāzēts ūdens Sanpellegrino 0.5l" to "https://images.bolt.eu/store/2023/2023-08-21/89e32429-ecab-40cd-9c7a-f24f42793ab0.png",
     "Coca-Cola 0.33l" to "https://images.bolt.eu/store/2023/2023-08-21/89e32429-ecab-40cd-9c7a-f24f42793ab0.png",
@@ -124,6 +121,36 @@ private val dishPhotos = mapOf(
 )
 
 data class Dish(val name: String, val description: String, val price: Double, val category: String)
+
+private fun russianDescription(source: String): String {
+    val words = listOf(
+        "Rols ar" to "Ролл с ", "Lasis" to "лососем", "lasi" to "лососем", "tīģergarneles" to "тигровые креветки",
+        "tīģergarneli" to "тигровой креветкой", "tunci" to "тунцом", "zutis" to "угрём", "gurķis" to "огурцом",
+        "gurķi" to "огурцом", "avokado" to "авокадо", "krēmsiers" to "сливочным сыром", "vista" to "курицей",
+        "vistas fileja" to "куриное филе", "tomāts" to "томат", "tomāti" to "томаты", "paprika" to "перец",
+        "masago ikri" to "икрой масаго", "sezama sēklām" to "кунжутом", "sezams" to "кунжутом",
+        "teriyaki mērci" to "соусом терияки", "teriyaki mērce" to "соус терияки", "siera mērce" to "сырный соус",
+        "Tempura" to "Темпура", "tempurā" to "в темпуре", "surimi" to "сурими", "salāti" to "салат",
+        "gurķi" to "огурец", "edamame" to "эдамаме", "chukka salāti" to "салат чука", "korejiešu burkāni" to "морковь по-корейски",
+        "izvēlies mērci" to "выбери соус", "Kraukšķīgi frī kartupeļi" to "Хрустящий картофель фри",
+        "Dārzeņu spring rolls" to "Овощные спринг-роллы", "Vistas nageti" to "Куриные наггетсы"
+    )
+    var result = source
+    words.forEach { (from, to) -> result = result.replace(from, to, ignoreCase = true) }
+    return result.replace("Rols", "Ролл").replace("Suši komplekts", "Набор суши")
+}
+
+private fun allergensFor(dish: Dish): String {
+    val s = (dish.name + " " + dish.description).lowercase()
+    val found = mutableListOf<String>()
+    if (listOf("rīsi", "tempur", "nūd", "milti", "rols").any { it in s }) found.add("1 — злаки с глютеном")
+    if (listOf("olas", "omlete", "majon", "nageti").any { it in s }) found.add("3 — яйца")
+    if (listOf("las", "tunc", "garnel", "zuti", "ikri", "surimi").any { it in s }) found.add("4 — рыба")
+    if (listOf("garnel", "krab", "surimi").any { it in s }) found.add("5 — ракообразные")
+    if (listOf("krēmsier", "siera", "siers").any { it in s }) found.add("7 — молоко")
+    if ("sezam" in s) found.add("11 — кунжут")
+    return if (found.isEmpty()) "Уточняется по рецептуре" else found.joinToString("\n")
+}
 
 private val menu = listOf(
     // Aukstie rolli
@@ -206,11 +233,15 @@ private val menu = listOf(
     Dish("Salāti ar garnelēm", "Garneles, tomāti, marinēti gurķi, salāti un sweet chilli", 7.50, "Salāti"),
     Dish("Salāti ar tīģergarnelēm", "Tīģergarneles, grilēti dārzeņi, salāti un sweet chilli", 8.50, "Salāti"),
     // Poke
-    Dish("Poke ar lasi", "Lasis, gurķis, avokado, korejiešu burkāni, rukola un chukka", 10.00, "Poke"),
-    Dish("Poke ar tīģergarnelēm", "Tīģergarneles, gurķis, avokado, rukola, chukka un furikake", 11.00, "Poke"),
-    Dish("Poke ar tīģergarnelēm tempūrā", "Tempura garneles, gurķis, avokado, rukola un chukka", 11.00, "Poke"),
-    Dish("Poke ar vistas fileju sous-vide", "Vista sous-vide, gurķis, avokado, rukola un chukka", 9.00, "Poke"),
+    Dish("Poke ar lasi", "Lasis, gurķis, avokado, korejiešu burkāni, edamame un chukka salāti", 10.50, "Poke"),
+    Dish("Poke ar tīģergarnelēm", "Tīģergarneles, gurķis, avokado, korejiešu burkāni, edamame un chukka salāti", 10.00, "Poke"),
+    Dish("Poke ar vistas fileju", "Vistas fileja, gurķis, avokado, korejiešu burkāni, edamame un chukka salāti", 9.00, "Poke"),
+    Dish("Veģetārais poke", "Tomāts, gurķis, avokado, korejiešu burkāni, edamame un chukka salāti", 8.00, "Poke"),
     // Uzkodas
+    Dish("Kartupeļi fri 200g.", "Kraukšķīgi frī kartupeļi, izvēlies mērci", 2.00, "Uzkodas"),
+    Dish("Spring rolls 6gab.", "Dārzeņu spring rolls, izvēlies mērci", 3.50, "Uzkodas"),
+    Dish("Tīģergarneles tempurā 6.gab", "Tīģergarneles kraukšķīgā tempurā, izvēlies mērci", 5.00, "Uzkodas"),
+    Dish("Jalapeno siera bumbiņas 6gab.", "Siera bumbiņas ar halapenjo, izvēlies mērci", 4.00, "Uzkodas"),
     Dish("Vistas nageti 6 gab.", "Vistas nageti, izvēlies mērci", 4.50, "Uzkodas"),
     // Dzērieni
     Dish("Negāzēts ūdens Zaķumuiža 0.7l", "Negāzēts ūdens", 2.00, "Dzērieni"),
@@ -233,6 +264,8 @@ class MainActivity : ComponentActivity() {
 private fun PreviewApp() {
     var splash by remember { mutableStateOf(true) }
     var authorized by remember { mutableStateOf(false) }
+    var customerName by remember { mutableStateOf("Александр") }
+    var customerPhone by remember { mutableStateOf("+371 26 232 316") }
     LaunchedEffect(Unit) {
         delay(1800)
         splash = false
@@ -244,8 +277,8 @@ private fun PreviewApp() {
         Surface(Modifier.fillMaxSize(), color = Black) {
             when {
                 splash -> SplashScreen()
-                !authorized -> DemoLoginScreen(onContinue = { authorized = true })
-                else -> MenuScreen()
+                !authorized -> DemoLoginScreen(onContinue = { n, p -> customerName = n; customerPhone = p; authorized = true })
+                else -> MenuScreen(customerName, customerPhone)
             }
         }
     }
@@ -269,7 +302,7 @@ private fun SplashScreen() {
 }
 
 @Composable
-private fun DemoLoginScreen(onContinue: () -> Unit) {
+private fun DemoLoginScreen(onContinue: (String, String) -> Unit) {
     var phone by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     val fieldColors = OutlinedTextFieldDefaults.colors(
@@ -299,7 +332,7 @@ private fun DemoLoginScreen(onContinue: () -> Unit) {
         )
         Spacer(Modifier.height(22.dp))
         Button(
-            onClick = onContinue, modifier = Modifier.fillMaxWidth().height(54.dp),
+            onClick = { onContinue(name.ifBlank { "Александр" }, phone.ifBlank { "+371 26 232 316" }) }, modifier = Modifier.fillMaxWidth().height(54.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black)
         ) { Text("ПРОДОЛЖИТЬ", fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
@@ -311,7 +344,7 @@ private fun DemoLoginScreen(onContinue: () -> Unit) {
 }
 
 @Composable
-private fun MenuScreen() {
+private fun MenuScreen(customerName: String, customerPhone: String) {
     var language by remember { mutableStateOf("RU") }
     var selectedCategory by remember { mutableStateOf("Visi") }
     var cart by remember { mutableStateOf(mapOf<String, Int>()) }
@@ -346,8 +379,9 @@ private fun MenuScreen() {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    BrandMark(Modifier.size(66.dp))
+                    Box(Modifier.clickable { page = "home" }) { BrandMark(Modifier.size(66.dp)) }
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (page != "home") TextButton(onClick = { page = "home" }) { Text("‹ " + if (isRu) "Назад" else "Atpakaļ", color = Gold) }
                         TextButton(onClick = { language = if (isRu) "LV" else "RU" }) {
                             Text(language, color = Gold, fontWeight = FontWeight.Bold)
                         }
@@ -413,12 +447,12 @@ private fun MenuScreen() {
                                     val quick = listOf("Aukstie rolli", "Karstie rolli", "Tempura", "Suši komplekti", "Poke")
                                     items(quick) { category ->
                                         val label = categoryLabels[category] ?: category
-                                        val categoryPhoto = when (category) {
-                                            "Aukstie rolli" -> dishPhotos["Philadelphia"]
-                                            "Karstie rolli" -> dishPhotos["Iron"]
-                                            "Tempura" -> dishPhotos["Crisp"]
-                                            "Suši komplekti" -> dishPhotos["Passion 32 gab."]
-                                            else -> dishPhotos["Poke ar lasi"]
+                                        val categoryIcon = when (category) {
+                                            "Aukstie rolli" -> "❄"
+                                            "Karstie rolli" -> "♨"
+                                            "Tempura" -> "✦"
+                                            "Suši komplekti" -> "▦"
+                                            else -> "◉"
                                         }
                                         Box(
                                             Modifier.width(154.dp).height(104.dp)
@@ -428,15 +462,13 @@ private fun MenuScreen() {
                                                     page = "menu"
                                                 }
                                         ) {
-                                            AsyncImage(
-                                                model = categoryPhoto,
-                                                contentDescription = label,
-                                                modifier = Modifier.fillMaxSize(),
-                                                contentScale = ContentScale.Crop
-                                            )
+                                            Box(Modifier.fillMaxSize().background(Panel))
+                                            Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.Center) {
+                                                Text(categoryIcon, color = Gold, fontSize = 42.sp, fontWeight = FontWeight.Light)
+                                            }
                                             Box(
                                                 Modifier.fillMaxSize()
-                                                    .background(Color(0x99000000))
+                                                    .background(Color(0x55000000))
                                             )
                                             Column(
                                                 Modifier.align(Alignment.BottomStart).padding(13.dp),
@@ -550,7 +582,7 @@ private fun MenuScreen() {
                                         Spacer(Modifier.width(13.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(dish.name, color = Cream, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                            Text(dish.description, color = Cream.copy(alpha = .65f), fontSize = 11.sp, lineHeight = 15.sp)
+                                            Text(if (isRu) russianDescription(dish.description) else dish.description, color = Cream.copy(alpha = .65f), fontSize = 11.sp, lineHeight = 15.sp)
                                             Text(if (isRu) "Подробнее · ☆" else "Vairāk · ☆", color = Gold.copy(alpha = .8f), fontSize = 10.sp)
                                             Spacer(Modifier.height(6.dp))
                                             Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold)
@@ -613,7 +645,26 @@ private fun MenuScreen() {
                                 Spacer(Modifier.width(14.dp))
                                 Column {
                                     Text("23KITCHEN", color = Gold, fontWeight = FontWeight.Black, fontSize = 18.sp)
-                                    Text(if (isRu) "Гостевой режим" else "Viesa režīms", color = Cream.copy(alpha = .65f), fontSize = 13.sp)
+                                    Text(customerName, color = Cream, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                                    Text(customerPhone, color = Cream.copy(alpha = .65f), fontSize = 12.sp)
+                                    Text(if (isRu) "Демо-профиль · вход без регистрации" else "Demo profils · bez reģistrācijas", color = Gold.copy(alpha = .8f), fontSize = 10.sp)
+                                }
+                            }
+                            Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Column {
+                                    Text(if (isRu) "Программа лояльности" else "Lojalitātes programma", color = Gold, fontWeight = FontWeight.Bold)
+                                    Text(if (isRu) "До подарочного ролла осталось 7 заказов" else "Līdz dāvanu rollim atlikušas 7 pasūtījumi", color = Cream.copy(alpha = .7f), fontSize = 12.sp)
+                                    Spacer(Modifier.height(9.dp))
+                                    Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { repeat(10) { i -> Box(Modifier.size(18.dp).background(if (i < 3) Gold else Color(0xFF38332A), RoundedCornerShape(50))) } }
+                                    Text(if (isRu) "3 из 10 заказов · 10-й заказ — ролл в подарок" else "3 no 10 pasūtījumiem · 10. pasūtījumā rolls dāvanā", color = Gold, fontSize = 11.sp)
+                                }
+                                Text("🎁", fontSize = 30.sp)
+                            }
+                            Text(if (isRu) "История заказов" else "Pasūtījumu vēsture", color = Cream, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                            listOf("№ 0248  ·  21.12.2026  ·  34,50 €  ·  Выполнен", "№ 0239  ·  14.12.2026  ·  28,00 €  ·  Выполнен", "№ 0231  ·  06.12.2026  ·  41,20 €  ·  Выполнен").forEach { order ->
+                                Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(12.dp)).padding(13.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(order, color = Cream, fontSize = 11.sp)
+                                    Text("✓", color = Gold, fontWeight = FontWeight.Bold)
                                 }
                             }
                             Text(if (isRu) "Избранное · ${favorites.size}" else "Favorīti · ${favorites.size}", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
@@ -659,7 +710,10 @@ private fun MenuScreen() {
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             AsyncImage(model = dishPhotos[dish.name], contentDescription = dish.name, modifier = Modifier.fillMaxWidth().height(190.dp), contentScale = ContentScale.Crop)
-                            Text(dish.description, color = Cream.copy(alpha = .75f))
+                            Text(if (isRu) russianDescription(dish.description) else dish.description, color = Cream.copy(alpha = .75f))
+                            Text(if (isRu) "Аллергены (предварительно):" else "Alergēni (provizoriski):", color = Gold, fontWeight = FontWeight.Bold)
+                            Text(allergensFor(dish), color = Cream.copy(alpha = .7f), fontSize = 12.sp)
+                            Text(if (isRu) "Точный состав и аллергены уточняйте у ресторана." else "Precīzu sastāvu un alergēnus precizējiet restorānā.", color = Cream.copy(alpha = .4f), fontSize = 10.sp)
                             Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                             TextButton(onClick = { favorites = if (dish.name in favorites) favorites - dish.name else favorites + dish.name }) {
                                 Text(if (dish.name in favorites) (if (isRu) "★ Убрать из избранного" else "★ Noņemt no favorītiem") else (if (isRu) "☆ В избранное" else "☆ Pievienot favorītiem"), color = Gold)
