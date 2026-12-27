@@ -511,7 +511,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                 ) {
                     Box(Modifier.size(66.dp).clickable { page = "home" }, contentAlignment = Alignment.CenterStart) { BrandMark(Modifier.size(66.dp)) }
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (page != "home") TextButton(onClick = { page = "home" }) { Text("‹ " + if (isRu) "Назад" else "Atpakaļ", color = Gold) }
+                        if (page != "home") TextButton(onClick = { page = "home" }) { Text("‹ " + if (isRu) "Назад" else if (isEn) "Back" else "Atpakaļ", color = Gold) }
                         TextButton(onClick = { language = when (language) { "RU" -> "LV"; "LV" -> "EN"; else -> "RU" } }) {
                             Text(language, color = Gold, fontWeight = FontWeight.Bold)
                         }
@@ -712,7 +712,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                         Spacer(Modifier.width(13.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(dish.name, color = Cream, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                            Text(if (isRu) russianDescription(dish.description) else dish.description, color = Cream.copy(alpha = .65f), fontSize = 11.sp, lineHeight = 15.sp)
+                                            Text(if (isRu) dishDescription(dish, language) else dish.description, color = Cream.copy(alpha = .65f), fontSize = 11.sp, lineHeight = 15.sp)
                                             Text(if (isRu) "Подробнее · ☆" else if (isEn) "Details · ☆" else "Vairāk · ☆", color = Gold.copy(alpha = .8f), fontSize = 10.sp)
                                             Spacer(Modifier.height(6.dp))
                                             Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold)
@@ -761,7 +761,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                     }
                                 }
                             }
-                            Text((if (isRu) "Итого: %.2f €" else "Kopā: %.2f €").format(total),
+                            Text((if (isRu) "Итого: %.2f €" else if (isEn) "Total: %.2f €" else "Kopā: %.2f €").format(total),
                                 color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(vertical = 18.dp))
                             Text(if (isRu) "Режим просмотра — заказы отключены" else if (isEn) "Preview mode — ordering is disabled" else "Priekšskatījuma režīms — pasūtījumi ir atspējoti",
                                 color = Cream.copy(alpha = .55f), fontSize = 12.sp)
@@ -777,16 +777,16 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                     Text("23KITCHEN", color = Gold, fontWeight = FontWeight.Black, fontSize = 18.sp)
                                     Text(customerName, color = Cream, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                                     Text(customerPhone, color = Cream.copy(alpha = .65f), fontSize = 12.sp)
-                                    Text(if (isRu) "Демо-профиль · вход без регистрации" else "Demo profils · bez reģistrācijas", color = Gold.copy(alpha = .8f), fontSize = 10.sp)
+                                    Text(if (isRu) "Демо-профиль · вход без регистрации" else if (isEn) "Demo account · no registration" else "Demo profils · bez reģistrācijas", color = Gold.copy(alpha = .8f), fontSize = 10.sp)
                                 }
                             }
                             Row(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Column {
                                     Text(if (isRu) "Программа лояльности" else if (isEn) "Loyalty programme" else "Lojalitātes programma", color = Gold, fontWeight = FontWeight.Bold)
-                                    Text(if (isRu) "До подарочного ролла осталось 7 заказов" else "Līdz dāvanu rollim atlikušas 7 pasūtījumi", color = Cream.copy(alpha = .7f), fontSize = 12.sp)
+                                    Text(if (isRu) "До подарочного ролла осталось 7 заказов" else if (isEn) "7 more orders until your free roll" else "Līdz dāvanu rollim atlikušas 7 pasūtījumi", color = Cream.copy(alpha = .7f), fontSize = 12.sp)
                                     Spacer(Modifier.height(9.dp))
                                     Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) { repeat(10) { i -> Box(Modifier.size(18.dp).background(if (i < 3) Gold else Color(0xFF38332A), RoundedCornerShape(50))) } }
-                                    Text(if (isRu) "3 из 10 заказов · 10-й заказ — ролл в подарок" else "3 no 10 pasūtījumiem · 10. pasūtījumā rolls dāvanā", color = Gold, fontSize = 11.sp)
+                                    Text(if (isRu) "3 из 10 заказов · 10-й заказ — ролл в подарок" else if (isEn) "3 of 10 orders · a free roll on your 10th order" else "3 no 10 pasūtījumiem · 10. pasūtījumā rolls dāvanā", color = Gold, fontSize = 11.sp)
                                 }
                                 Text("🎁", fontSize = 30.sp)
                             }
@@ -798,14 +798,21 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                 }
                             }
                             Text(if (isRu) "Избранное · ${favorites.size}" else if (isEn) "Favourites · ${favorites.size}" else "Favorīti · ${favorites.size}", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                            if (favorites.isEmpty()) Text(if (isRu) "Сохраняйте любимые блюда, нажав ☆ в карточке блюда." else "Saglabājiet iecienītos ēdienus, nospiežot ☆ pie ēdiena.", color = Cream.copy(alpha = .6f))
+                            if (favorites.isEmpty()) Text(if (isRu) "Сохраняйте любимые блюда, нажав ☆ в карточке блюда." else if (isEn) "Save your favourite dishes by tapping ☆ on a dish card." else "Saglabājiet iecienītos ēdienus, nospiežot ☆ pie ēdiena.", color = Cream.copy(alpha = .6f))
                             else favorites.forEach { name -> TextButton(onClick = { selectedDish = menu.firstOrNull { it.name == name } }) { Text("★  $name", color = Gold) } }
                             HorizontalDivider(color = Gold.copy(alpha = .25f))
-                            Text(if (isRu) "Мои заказы" else "Mani pasūtījumi", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)\n                            Text(if (isRu) "История заказов появится после подключения сайта. Пока это демонстрационный экран." else "Pasūtījumu vēsture būs pieejama pēc vietnes pieslēgšanas. Pagaidām šis ir demonstrācijas ekrāns.", color = Cream.copy(alpha = .6f), fontSize = 12.sp)\n                            listOf("Заказ № 024 · Выполнен · 32,00 €", "Заказ № 023 · Выполнен · 18,50 €", "Заказ № 022 · Выполнен · 26,00 €").forEach { Text("•  $it", color = Cream.copy(alpha = .8f), fontSize = 13.sp) }\n                            HorizontalDivider(color = Gold.copy(alpha = .25f))\n                            Text(if (isRu) "Бонусная программа" else "Bonusu programma", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)\n                            Text(if (isRu) "7 из 10 заказов" else "7 no 10 pasūtījumiem", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)\n                            Text(if (isRu) "На 10-й завершённый заказ — ролл в подарок! Счётчик демонстрационный." else "Par 10. pabeigto pasūtījumu — rollis dāvanā! Skaitītājs ir demonstrācijas.", color = Cream.copy(alpha = .65f), fontSize = 12.sp)\n                            LinearProgressIndicator(progress = { 0.7f }, modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Panel)\n                            Text(if (isRu) "Информация" else if (isEn) "Information" else "Informācija", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                            Text(if (isRu) "23KITCHEN · Рига" else "23KITCHEN · Rīga", color = Cream.copy(alpha = .75f))
-                            Text(if (isRu) "Полное меню и актуальная информация — на официальном сайте." else "Pilna ēdienkarte un aktuālā informācija — oficiālajā vietnē.", color = Cream.copy(alpha = .6f), fontSize = 13.sp)
+                            Text(if (isRu) "Мои заказы" else if (isEn) "My orders" else "Mani pasūtījumi", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(if (isRu) "История заказов появится после подключения сайта. Пока это демонстрационный экран." else if (isEn) "Your order history will appear after the website is connected. This is a preview." else "Pasūtījumu vēsture būs pieejama pēc vietnes pieslēgšanas. Pagaidām šis ir demonstrācijas ekrāns.", color = Cream.copy(alpha = .6f), fontSize = 12.sp)
+                            listOf(if (isRu) "Заказ № 024 · Выполнен · 32,00 €" else if (isEn) "Order #024 · Completed · €32.00" else "Pasūtījums Nr. 024 · Izpildīts · 32,00 €", if (isRu) "Заказ № 023 · Выполнен · 18,50 €" else if (isEn) "Order #023 · Completed · €18.50" else "Pasūtījums Nr. 023 · Izpildīts · 18,50 €", if (isRu) "Заказ № 022 · Выполнен · 26,00 €" else if (isEn) "Order #022 · Completed · €26.00" else "Pasūtījums Nr. 022 · Izpildīts · 26,00 €").forEach { Text("•  $it", color = Cream.copy(alpha = .8f), fontSize = 13.sp) }
+                            HorizontalDivider(color = Gold.copy(alpha = .25f))
+                            Text(if (isRu) "Бонусная программа" else if (isEn) "Rewards programme" else "Bonusu programma", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(if (isRu) "7 из 10 заказов" else if (isEn) "7 of 10 orders" else "7 no 10 pasūtījumiem", color = Gold, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                            Text(if (isRu) "На 10-й завершённый заказ — ролл в подарок! Счётчик демонстрационный." else if (isEn) "Get a free roll with your 10th completed order! Demo counter." else "Par 10. pabeigto pasūtījumu — rollis dāvanā! Skaitītājs ir demonstrācijas.", color = Cream.copy(alpha = .65f), fontSize = 12.sp)
+                            LinearProgressIndicator(progress = { 0.7f }, modifier = Modifier.fillMaxWidth(), color = Gold, trackColor = Panel)\n                            Text(if (isRu) "Информация" else if (isEn) "Information" else "Informācija", color = Cream, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                            Text(if (isRu) "23KITCHEN · Рига" else if (isEn) "23KITCHEN · Riga" else "23KITCHEN · Rīga", color = Cream.copy(alpha = .75f))
+                            Text(if (isRu) "Полное меню и актуальная информация — на официальном сайте." else if (isEn) "Full menu and updates are available on our official website." else "Pilna ēdienkarte un aktuālā informācija — oficiālajā vietnē.", color = Cream.copy(alpha = .6f), fontSize = 13.sp)
                             OutlinedButton(onClick = { page = "menu" }, border = androidx.compose.foundation.BorderStroke(1.dp, Gold), colors = ButtonDefaults.outlinedButtonColors(contentColor = Gold)) { Text(if (isRu) "Открыть меню" else if (isEn) "Open menu" else "Atvērt ēdienkarti") }
-                            Text(if (isRu) "Версия 0.3 · Предварительный просмотр" else "Versija 0.3 · Priekšskatījums", color = Cream.copy(alpha = .35f), fontSize = 11.sp)
+                            Text(if (isRu) "Версия 0.4 · Предварительный просмотр" else if (isEn) "Version 0.4 · Preview build" else "Versija 0.4 · Priekšskatījums", color = Cream.copy(alpha = .35f), fontSize = 11.sp)
                         }
                     }
                 }
@@ -840,13 +847,13 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             AsyncImage(model = dishPhotos[dish.name], contentDescription = dish.name, modifier = Modifier.fillMaxWidth().height(190.dp), contentScale = ContentScale.Crop)
-                            Text(if (isRu) russianDescription(dish.description) else dish.description, color = Cream.copy(alpha = .75f))
+                            Text(if (isRu) dishDescription(dish, language) else dish.description, color = Cream.copy(alpha = .75f))
                             Text(if (isRu) "Аллергены (предварительно):" else if (isEn) "Allergens (preliminary):" else "Alergēni (provizoriski):", color = Gold, fontWeight = FontWeight.Bold)
                             Text(allergensFor(dish), color = Cream.copy(alpha = .7f), fontSize = 12.sp)
                             Text(if (isRu) "Точный состав и аллергены уточняйте у ресторана." else if (isEn) "Please confirm ingredients and allergens with the restaurant." else "Precīzu sastāvu un alergēnus precizējiet restorānā.", color = Cream.copy(alpha = .4f), fontSize = 10.sp)
                             Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold, fontSize = 20.sp)
                             TextButton(onClick = { favorites = if (dish.name in favorites) favorites - dish.name else favorites + dish.name }) {
-                                Text(if (dish.name in favorites) (if (isRu) "★ Убрать из избранного" else "★ Noņemt no favorītiem") else (if (isRu) "☆ В избранное" else "☆ Pievienot favorītiem"), color = Gold)
+                                Text(if (dish.name in favorites) (if (isRu) "★ Убрать из избранного" else if (isEn) "★ Remove from favourites" else "★ Noņemt no favorītiem") else (if (isRu) "☆ В избранное" else if (isEn) "☆ Add to favourites" else "☆ Pievienot favorītiem"), color = Gold)
                             }
                         }
                     },
