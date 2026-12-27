@@ -24,6 +24,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.ShoppingBag
+import androidx.compose.material.icons.filled.RestaurantMenu
+import androidx.compose.material.icons.filled.SetMeal
+import androidx.compose.material.icons.filled.SoupKitchen
+import androidx.compose.material.icons.filled.RamenDining
+import androidx.compose.material.icons.filled.LunchDining
+import androidx.compose.material.icons.filled.LocalDrink
+import androidx.compose.material.icons.filled.Fastfood
+import androidx.compose.material.icons.filled.Celebration
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -150,48 +163,84 @@ private fun FortuneWheelScreen(language: String, lastSpinDate: String, lastPrize
     val alreadySpun = lastSpinDate == today
     var rotation by remember { mutableFloatStateOf(0f) }
     var spinning by remember { mutableStateOf(false) }
-    val animatedRotation by animateFloatAsState(rotation, tween(4200), label = "wheelRotation")
+    var resultShown by remember { mutableStateOf(false) }
+    val animatedRotation by animateFloatAsState(rotation, tween(4600), label = "wheelRotation")
     val scope = rememberCoroutineScope()
-    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(if (isRu) "КОЛЕСО УДАЧИ" else if (isEn) "LUCKY WHEEL" else "LAIMES RATS", color = Gold, fontSize = 24.sp, fontWeight = FontWeight.Black)
-        Text(if (isRu) "Один шанс каждый день" else if (isEn) "One chance every day" else "Viena iespēja katru dienu", color = Cream.copy(alpha = .65f), fontSize = 13.sp)
+    val won = wheelPrizes.firstOrNull { it.key == lastPrize }
+    val rewardPhoto = when (won?.key) {
+        "philadelphia" -> dishPhotos["Philadelphia"]
+        "california" -> dishPhotos["California"]
+        "iron" -> dishPhotos["Iron"]
+        "crisp" -> dishPhotos["Crisp"]
+        "flame" -> dishPhotos["Flame"]
+        "drink" -> dishPhotos["Coca-Cola 0.33l"]
+        else -> dishPhotos["Philadelphia"]
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(if (isRu) "КОЛЕСО УДАЧИ" else if (isEn) "LUCKY WHEEL" else "LAIMES RATS",
+            color = Gold, fontSize = 24.sp, fontWeight = FontWeight.Black)
+        Text(if (isRu) "Праздничный шанс каждый день ✨" else if (isEn) "A little celebration every day ✨" else "Svētku iespēja katru dienu ✨",
+            color = Cream.copy(alpha = .72f), fontSize = 13.sp)
         Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(10.dp).rotate(animatedRotation)) {
-                val sweep = 360f / 7f
-                val colors = listOf(Color(0xFFD6B56D), Color(0xFF30291D), Color(0xFF9A7940), Color(0xFF211D17), Color(0xFFC6A45F), Color(0xFF393024), Color(0xFFB18D4D))
-                wheelPrizes.indices.forEach { i -> drawArc(colors[i], -90f + i * sweep, sweep, true) }
-                drawCircle(Cream, size.minDimension * .08f)
-                drawCircle(Black, size.minDimension * .06f)
-            }
-            Text("▼", color = Cream, fontSize = 28.sp, modifier = Modifier.align(Alignment.TopCenter))
-            Box(Modifier.size(62.dp).background(Black, RoundedCornerShape(50)), contentAlignment = Alignment.Center) { Text("23K", color = Gold, fontWeight = FontWeight.Black) }
-        }
-        Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(16.dp)).padding(12.dp)) {
-            wheelPrizes.forEachIndexed { i, p ->
-                val label = when(language) { "RU" -> p.ru; "EN" -> p.en; else -> p.lv }
-                Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                    Text("${i + 1}.", color = Gold, fontWeight = FontWeight.Bold, modifier = Modifier.width(25.dp))
-                    Text(label, color = Cream, fontSize = 12.sp)
+            Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(5.dp)) {
+                val cx = size.width / 2f; val cy = size.height / 2f
+                val radius = size.minDimension * .47f
+                val bulbColors = listOf(Color(0xFFFFD86B), Color(0xFFFFF1C2), Color(0xFFE85D5D), Color(0xFF75D6A3))
+                drawCircle(Color(0xFF8A642D), radius = radius + 12.dp.toPx(), style = androidx.compose.ui.graphics.drawscope.Stroke(width = 7.dp.toPx()))
+                for (i in 0 until 42) {
+                    val angle = Math.toRadians(i * (360.0 / 42.0))
+                    val x = cx + kotlin.math.cos(angle).toFloat() * (radius + 12.dp.toPx())
+                    val y = cy + kotlin.math.sin(angle).toFloat() * (radius + 12.dp.toPx())
+                    drawCircle(bulbColors[i % bulbColors.size], 4.2.dp.toPx(), androidx.compose.ui.geometry.Offset(x, y))
+                    drawCircle(Color.White.copy(alpha = .45f), 1.2.dp.toPx(), androidx.compose.ui.geometry.Offset(x - 1.dp.toPx(), y - 1.dp.toPx()))
                 }
             }
+            Canvas(Modifier.fillMaxWidth().aspectRatio(1f).padding(17.dp).rotate(animatedRotation)) {
+                val sweep = 360f / 7f
+                val colors = listOf(Color(0xFFB88A3B), Color(0xFF34251C), Color(0xFF9D2430), Color(0xFF243C32), Color(0xFFD4AF55), Color(0xFF442B26), Color(0xFF8B682E))
+                wheelPrizes.indices.forEach { i ->
+                    drawArc(colors[i], -90f + i * sweep, sweep, true)
+                    drawArc(Color(0xFFFFE7A8), -90f + i * sweep, sweep, false, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx()))
+                }
+                drawCircle(Color(0xFFFFE8B0), size.minDimension * .105f)
+                drawCircle(Color(0xFF17120D), size.minDimension * .083f)
+            }
+            Text("▼", color = Color(0xFFFFE7A8), fontSize = 30.sp, modifier = Modifier.align(Alignment.TopCenter).offset(y = (-2).dp))
+            Box(Modifier.size(64.dp).background(Color(0xFF17120D), RoundedCornerShape(50)).padding(3.dp)
+                .background(Gold, RoundedCornerShape(50)).padding(3.dp)
+                .background(Color(0xFF17120D), RoundedCornerShape(50)), contentAlignment = Alignment.Center) {
+                Text("23K", color = Gold, fontWeight = FontWeight.Black, fontSize = 18.sp)
+            }
         }
-        if (alreadySpun) {
-            Text(if (isRu) "Сегодня ты уже крутил колесо!" else if (isEn) "You have already spun today!" else "Šodien rats jau ir griezts!", color = Gold, fontWeight = FontWeight.Bold)
-            Text((if (isRu) "Твой приз: " else if (isEn) "Your prize: " else "Tava balva: ") + wheelPrizeTitle(lastPrize, language), color = Cream)
+        if (alreadySpun && won != null) {
+            Column(Modifier.fillMaxWidth().background(Panel, RoundedCornerShape(20.dp)).padding(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(if (isRu) "ТВОЙ ВЫИГРЫШ!" else if (isEn) "YOU WON!" else "TU UZVARĒJI!", color = Gold, fontSize = 19.sp, fontWeight = FontWeight.Black)
+                AsyncImage(model = rewardPhoto, contentDescription = won.ru, modifier = Modifier.fillMaxWidth().height(126.dp), contentScale = ContentScale.Crop)
+                Text(wheelPrizeTitle(lastPrize, language), color = Cream, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                if (won.key == "drink") Text("🎁 100% FREE", color = Gold, fontWeight = FontWeight.Black)
+                else Text(if (won.key == "discount15") "−15%" else "−15%", color = Gold, fontSize = 28.sp, fontWeight = FontWeight.Black)
+                Text(if (isRu) "Приз сохранён в твоём профиле" else if (isEn) "Your prize is saved in your account" else "Balva saglabāta tavā profilā",
+                    color = Cream.copy(alpha = .58f), fontSize = 11.sp)
+            }
         } else {
             Button(onClick = {
                 if (!spinning) {
-                    spinning = true
+                    spinning = true; resultShown = false
                     val chosen = wheelPrizes.random()
                     val i = wheelPrizes.indexOf(chosen)
-                    rotation += 360f * 6 + (360f - i * (360f / 7f) - 360f / 14f)
-                    scope.launch { kotlinx.coroutines.delay(4300); onSpin(chosen); spinning = false }
+                    rotation += 360f * 7 + (360f - i * (360f / 7f) - 360f / 14f)
+                    scope.launch { kotlinx.coroutines.delay(4700); onSpin(chosen); spinning = false; resultShown = true }
                 }
-            }, enabled = !spinning, modifier = Modifier.fillMaxWidth().height(54.dp), colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black), shape = RoundedCornerShape(14.dp)) {
-                Text(if (spinning) (if (isRu) "КРУТИТСЯ..." else if (isEn) "SPINNING..." else "GRIEŽAS...") else if (isRu) "КРУТИТЬ КОЛЕСО" else if (isEn) "SPIN THE WHEEL" else "GRIEZT RITENI", fontWeight = FontWeight.Black)
+            }, enabled = !spinning, modifier = Modifier.fillMaxWidth().height(54.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black), shape = RoundedCornerShape(15.dp)) {
+                Text(if (spinning) (if (isRu) "КОЛЕСО КРУТИТСЯ..." else if (isEn) "SPINNING..." else "GRIEŽAS...") else if (isRu) "ИСПЫТАТЬ УДАЧУ" else if (isEn) "TRY YOUR LUCK" else "IZMĒĢINĀT LAIMI",
+                    fontWeight = FontWeight.Black, letterSpacing = 1.sp)
             }
         }
-        Text(if (isRu) "Приз сохранится в приложении. Использовать его можно при оформлении заказа." else if (isEn) "Your prize is saved in the app for redemption with an order." else "Balva tiks saglabāta lietotnē un izmantojama pasūtījumā.", color = Cream.copy(alpha = .45f), fontSize = 10.sp)
+        if (!alreadySpun) Text(if (isRu) "Один запуск в день. Пусть повезёт! 🎉" else if (isEn) "One spin per day. Good luck! 🎉" else "Viens grieziens dienā. Lai veicas! 🎉",
+            color = Cream.copy(alpha = .48f), fontSize = 11.sp)
     }
 }
 
@@ -507,6 +556,7 @@ private fun SplashScreen() {
 
 @Composable
 private fun DemoLoginScreen(onContinue: (String, String) -> Unit) {
+    var countryCode by remember { mutableStateOf("+371") }
     var phone by remember { mutableStateOf("") }
     var name by remember { mutableStateOf("") }
     val fieldColors = OutlinedTextFieldDefaults.colors(
@@ -529,14 +579,21 @@ private fun DemoLoginScreen(onContinue: (String, String) -> Unit) {
             label = { Text("Ваше имя") }, singleLine = true, shape = RoundedCornerShape(14.dp), colors = fieldColors
         )
         Spacer(Modifier.height(14.dp))
-        OutlinedTextField(
-            value = phone, onValueChange = { phone = it }, modifier = Modifier.fillMaxWidth(),
-            label = { Text("Номер телефона") }, placeholder = { Text("+371 ...") },
-            singleLine = true, shape = RoundedCornerShape(14.dp), colors = fieldColors
-        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedTextField(
+                value = countryCode, onValueChange = { countryCode = it.filter { ch -> ch.isDigit() || ch == '+' }.take(5) },
+                modifier = Modifier.width(112.dp), label = { Text("Код") }, singleLine = true,
+                shape = RoundedCornerShape(14.dp), colors = fieldColors
+            )
+            OutlinedTextField(
+                value = phone, onValueChange = { phone = it.filter { ch -> ch.isDigit() || ch == ' ' || ch == '-' } },
+                modifier = Modifier.weight(1f), label = { Text("Номер телефона") }, placeholder = { Text("26 232 316") },
+                singleLine = true, shape = RoundedCornerShape(14.dp), colors = fieldColors
+            )
+        }
         Spacer(Modifier.height(22.dp))
         Button(
-            onClick = { onContinue(name.ifBlank { "Александр" }, phone.ifBlank { "+371 26 232 316" }) }, modifier = Modifier.fillMaxWidth().height(54.dp),
+            onClick = { onContinue(name.ifBlank { "Александр" }, "${countryCode.ifBlank { "+371" }} ${phone.ifBlank { "26 232 316" }}") }, modifier = Modifier.fillMaxWidth().height(54.dp),
             shape = RoundedCornerShape(14.dp),
             colors = ButtonDefaults.buttonColors(containerColor = Gold, contentColor = Black)
         ) { Text("ПРОДОЛЖИТЬ", fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
@@ -663,11 +720,17 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                     items(quick) { category ->
                                         val label = categoryLabels[category] ?: category
                                         val categoryIcon = when (category) {
-                                            "Aukstie rolli" -> "❄"
-                                            "Karstie rolli" -> "♨"
-                                            "Tempura" -> "✦"
-                                            "Suši komplekti" -> "▦"
-                                            else -> "◉"
+                                            "Aukstie rolli" -> Icons.Filled.RestaurantMenu
+                                            "Karstie rolli" -> Icons.Filled.RamenDining
+                                            "Tempura" -> Icons.Filled.Fastfood
+                                            "Suši komplekti" -> Icons.Filled.SetMeal
+                                            "Sushidogs" -> Icons.Filled.LunchDining
+                                            "Zupas" -> Icons.Filled.SoupKitchen
+                                            "Tartar" -> Icons.Filled.Restaurant
+                                            "Salāti" -> Icons.Filled.Restaurant
+                                            "Poke" -> Icons.Filled.RamenDining
+                                            "Uzkodas" -> Icons.Filled.Fastfood
+                                            else -> Icons.Filled.LocalDrink
                                         }
                                         Box(
                                             Modifier.width(154.dp).height(104.dp)
@@ -679,7 +742,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                         ) {
                                             Box(Modifier.fillMaxSize().background(Panel))
                                             Box(Modifier.fillMaxSize().padding(12.dp), contentAlignment = Alignment.Center) {
-                                                Text(categoryIcon, color = Gold, fontSize = 42.sp, fontWeight = FontWeight.Light)
+                                                Icon(categoryIcon, contentDescription = label, tint = Gold, modifier = Modifier.size(42.dp))
                                             }
                                             Box(
                                                 Modifier.fillMaxSize()
@@ -800,7 +863,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                                         Spacer(Modifier.width(13.dp))
                                         Column(Modifier.weight(1f)) {
                                             Text(dish.name, color = Cream, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                            Text(if (isRu) dishDescription(dish, language) else dish.description, color = Cream.copy(alpha = .65f), fontSize = 11.sp, lineHeight = 15.sp)
+                                            Text(dishDescription(dish, language), color = Cream.copy(alpha = .65f), fontSize = 11.sp, lineHeight = 15.sp)
                                             Text(if (isRu) "Подробнее · ☆" else if (isEn) "Details · ☆" else "Vairāk · ☆", color = Gold.copy(alpha = .8f), fontSize = 10.sp)
                                             Spacer(Modifier.height(6.dp))
                                             Text("%.2f €".format(dish.price), color = Gold, fontWeight = FontWeight.Bold)
@@ -936,7 +999,7 @@ private fun MenuScreen(customerName: String, customerPhone: String) {
                     text = {
                         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             AsyncImage(model = dishPhotos[dish.name], contentDescription = dish.name, modifier = Modifier.fillMaxWidth().height(190.dp), contentScale = ContentScale.Crop)
-                            Text(if (isRu) dishDescription(dish, language) else dish.description, color = Cream.copy(alpha = .75f))
+                            Text(dishDescription(dish, language), color = Cream.copy(alpha = .75f))
                             Text(if (isRu) "Аллергены (предварительно):" else if (isEn) "Allergens (preliminary):" else "Alergēni (provizoriski):", color = Gold, fontWeight = FontWeight.Bold)
                             Text(allergensFor(dish), color = Cream.copy(alpha = .7f), fontSize = 12.sp)
                             Text(if (isRu) "Точный состав и аллергены уточняйте у ресторана." else if (isEn) "Please confirm ingredients and allergens with the restaurant." else "Precīzu sastāvu un alergēnus precizējiet restorānā.", color = Cream.copy(alpha = .4f), fontSize = 10.sp)
