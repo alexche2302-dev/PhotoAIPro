@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.core.view.WindowCompat
 import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -329,6 +330,10 @@ private fun MenuScreen() {
     val total = menu.sumOf { it.price * (cart[it.name] ?: 0) }
     val count = cart.values.sum()
     val isRu = language == "RU"
+
+    BackHandler(enabled = page != "home" || selectedDish != null) {
+        if (selectedDish != null) selectedDish = null else page = "home"
+    }
 
     MaterialTheme(colorScheme = darkColorScheme(
         background = Black, surface = Panel, primary = Gold, onPrimary = Black,
