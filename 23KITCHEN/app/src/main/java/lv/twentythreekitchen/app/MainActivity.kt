@@ -6,6 +6,7 @@ import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -404,15 +405,44 @@ private fun MenuScreen() {
                                     val quick = listOf("Aukstie rolli", "Karstie rolli", "Tempura", "Suši komplekti", "Poke")
                                     items(quick) { category ->
                                         val label = categoryLabels[category] ?: category
-                                        Column(
-                                            Modifier.width(145.dp).height(88.dp)
+                                        val categoryPhoto = when (category) {
+                                            "Aukstie rolli" -> dishPhotos["Philadelphia"]
+                                            "Karstie rolli" -> dishPhotos["Iron"]
+                                            "Tempura" -> dishPhotos["Crisp"]
+                                            "Suši komplekti" -> dishPhotos["Passion 32 gab."]
+                                            else -> dishPhotos["Poke ar lasi"]
+                                        }
+                                        Box(
+                                            Modifier.width(154.dp).height(104.dp)
                                                 .background(Panel, RoundedCornerShape(16.dp))
-                                                .padding(13.dp)
-                                                .then(Modifier),
-                                            verticalArrangement = Arrangement.SpaceBetween
+                                                .clickable {
+                                                    selectedCategory = category
+                                                    page = "menu"
+                                                }
                                         ) {
-                                            Text("✦", color = Gold, fontSize = 18.sp)
-                                            Text(label, color = Cream, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                                            AsyncImage(
+                                                model = categoryPhoto,
+                                                contentDescription = label,
+                                                modifier = Modifier.fillMaxSize(),
+                                                contentScale = ContentScale.Crop
+                                            )
+                                            Box(
+                                                Modifier.fillMaxSize()
+                                                    .background(Color(0x99000000))
+                                            )
+                                            Column(
+                                                Modifier.align(Alignment.BottomStart).padding(13.dp),
+                                                verticalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                Text("✦", color = Gold, fontSize = 17.sp)
+                                                Text(
+                                                    label,
+                                                    color = Cream,
+                                                    fontWeight = FontWeight.Bold,
+                                                    fontSize = 13.sp,
+                                                    maxLines = 2
+                                                )
+                                            }
                                         }
                                     }
                                 }
